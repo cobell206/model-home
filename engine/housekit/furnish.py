@@ -1,5 +1,5 @@
 """Place furniture from furniture.json, anchored at the middle of each back edge.
-The optional draw key selects a design in furn_*.ITEMS independently of placement id.
+The optional draw key selects a design in the project ITEMS registry independently of placement id.
 FOOT gives the area people can't walk through.
 
 An option with "kind": "material" swaps finishes on fixed geometry: each choice's "mats" renames materials on the
@@ -69,7 +69,7 @@ def _finishes(F, data, picks):
         group = a.get('finish')
         if group not in by_group: continue
         under = {c: mats.get(a['mat'], a['mat']) for c, mats in by_group[group].items()}
-        if len(set(under.values())) == 1: continue
+        if set(under.values()) == {a['mat']}: continue
         if picks is _ALL: a['swap'] = (group, under)
         a['mat'] = under[F.options[group]['default'] if picks is _ALL else picks.get(group, F.options[group]['default'])]
 

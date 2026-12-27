@@ -57,19 +57,28 @@ class Project:
                 raise ValueError("Empty floor")
             level = dict(id=key, label=floor["label"], elevation=floor["elevation"], states=variants)
             if "scan" in floor:
-                if not cfg.get("private", False):
+                if cfg.get("private") is not True:
                     raise ValueError("Scans require a private project")
                 self.scans[key] = self.root/"inputs"/(identifier(floor["scan"])+".glb")
                 level["scan"] = key+".glb"
             levels.append(level)
         if not levels:
             raise ValueError("A project needs at least one floor")
-        for group, g in index(self.data.get("options", [])).items():
+        declared = index(self.data.get("options", []))
+        for group, g in declared.items():
             if g["default"] not in index(g["choices"]):
                 raise ValueError(f"Missing default for {group}")
             for state in g["states"]:
                 if g["floor"]+"-"+state not in self.states:
                     raise ValueError(f"Unknown state in {group}")
+        for level in levels:
+            for placement in self.data.get(level["id"], []):
+                opt = placement.get("option")
+                if opt:
+                    group = declared.get(opt["group"])
+                    if (not group or group["floor"] != level["id"] or
+                            group.get("kind") == "material" or opt["choice"] not in index(group["choices"])):
+                        raise ValueError(f"Invalid placement option for {placement['id']}")
         eyes = cfg.get("eyes", [1.6])
         if not eyes or not all(.4 <= h <= 2.4 for h in eyes):
             raise ValueError("Invalid eye heights")

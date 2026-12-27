@@ -90,3 +90,18 @@ class Contract(unittest.TestCase):
             (root/"mats"/"duplicate.json").write_text('{"ink":["","#442222",0,0]}')
             with self.assertRaises(ValueError):
                 Project(root)
+
+    def test_scan_requires_explicit_private_flag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)/"sample"
+            shutil.copytree(DEMO,root,ignore=shutil.ignore_patterns("build","inputs","__pycache__"))
+            cfg = root/"project.toml"
+            source = cfg.read_text().replace('id = "lower"', 'id = "lower"\nscan = "sample"')
+            for prefix in ["", 'private = "false"\n']:
+                cfg.write_text(prefix+source)
+                with self.assertRaisesRegex(ValueError, "private project"):
+                    Project(root)
+            cfg.write_text("private = true\n"+source)
+            p = Project(root)
+            self.assertEqual(p.manifest["floors"][0]["scan"], "lower.glb")
+            self.assertNotIn(str(root),json.dumps(p.manifest))

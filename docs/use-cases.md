@@ -26,6 +26,8 @@ This example works with the [studio factory](model-contract.md) saved as `floors
 
 Start with the single-state pattern above, set `mode = "walk"` and `figures = false`, and omit scan settings. Choose a clear initial eye position and yaw for each floor. Keep one curated furniture arrangement without option groups. The state switcher disappears automatically. Check every navigable room, window and opening. For final lighting, raise density and samples only after verifying a draft and budgeting the cost. Review the layout for disclosure risks.
 
+For a second browser fixture, use the exact Studio example with the sale settings above. Keep its title, state and eye height. After packing, run `node tests/browser/interact.mjs "$PROJECT/build/site" "$PROJECT/build/shots" sale` with the project and browser paths set in the shell. This checks single-state Walk startup, hidden controls and raw loading without browser decompression.
+
 ## Remodel
 
 Use `states = { current = "Today", remodel = "Proposed" }` on changing floors. Put the desired initial version first. Unchanged levels can use a single entry. Share builders between versions for elements that stay put. Use placement options when geometry or walking clearance changes and material options for fixed geometry with shared light. The demo has both kinds. Version choices are local to the browser. Use the checklist to keep exports synchronized.

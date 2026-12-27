@@ -155,7 +155,23 @@ const groups = {
   }
 };
 
+// An optional second fixture uses the one-room sale example in the documentation.
 const selected=only.length?only:Object.keys(groups);
+groups.sale = async p => {
+  assert.equal(await p.title(),'Studio');
+  for (const id of ['state','floor','people','eyes','scan']) assert(await hidden(p,'#'+id));
+  assert.equal(await p.evaluate(()=>TEST.S.mode),'walk');
+  assert.equal(await p.evaluate(()=>TEST.cam.position.y),1.55);
+  await shot(p,'studio');
+  await choose(p,'mode','plan');
+  assert.equal(await p.$$eval('#choices button',buttons=>buttons.length),0);
+  await shot(p,'studio-plan');
+  await p.evaluateOnNewDocument(()=>{ window.DecompressionStream=undefined; });
+  await p.reload();
+  await ready(p,'main-current');
+  assert(asked.includes('data/main-current.json'));
+};
+
 for (const name of selected) assert(Object.hasOwn(groups,name),'Unknown test '+name);
 fs.mkdirSync(out,{recursive:true});
 srv.listen(0,'127.0.0.1');
@@ -177,7 +193,8 @@ try {
   p.on('requestfailed',r=>errors.push('Failed '+r.url()));
   await p.setViewport({width:1200,height:820,deviceScaleFactor:1});
   await p.goto(origin+'/#test');
-  await ready(p,'lower-current');
+  await ready(p,selected.includes('sale')?'main-current':'lower-current');
+  await wait(100);
   for (const name of selected) {
     await groups[name](p);
     assert.deepEqual(errors,[]);
