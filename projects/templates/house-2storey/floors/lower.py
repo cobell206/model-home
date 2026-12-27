@@ -1,7 +1,7 @@
 """Remove the entire cross wall between the kitchen and dining room."""
 from math import sin, cos, pi
 from shapely.geometry import box
-from housekit import Floor, Room, Opening
+from housekit import Floor, Room, Opening, finish
 
 from housekit import catalog_living as life
 from housekit import catalog_furniture as c, catalog_bath as bath, catalog_kitchen as k, option
@@ -79,8 +79,9 @@ def lounge(F):
     F.put(life.landing_shelf,3.429,.202,0,.53,z=.791)
     F.put(c.rug,2.025,.28,0,1.219,.842,"wool","rust")
     F.put(c.curtains,2.424,6.197,180,2.05,2.465,1.445,"wool")
-    F.put(c.sofa,2.754,6.08,180,1.941,.894,.91,cushions=2,fabric="rust",
-          foot=(-.97,0,.97,.9))
+    with finish(F.m,"upholstery"):
+        F.put(c.sofa,2.754,6.08,180,1.941,.894,.91,cushions=2,fabric="rust",
+              foot=(-.97,0,.97,.9))
     for x,angle,mat in [(2.259,10,"wool"),(3.28,-10,"linen")]:
         F.put(c.pillow,x,5.517,180+angle,.393,mat,z=.493)
     F.put(c.pillow,2.666,5.472,172,.272,"ink",z=.493)
@@ -181,8 +182,9 @@ def kitchen(F,proposed):
     F.put(k.pot_filler,5.16,6.165,180,metal="brass",z=1.282)
     m.box(4.015,6.165,.92,6.826,6.199,2.67,"stone")
     m.box(6.826,6.165,.92,8.688,6.199,.996,"stone")
-    for a,b in [(4.017,4.676),(5.904,6.567)]:
-        F.put(k.cabinet,(a+b)/2,6.195,180,b-a,.634,.867,wood,"brass",drawers=3)
+    with finish(F.m,"bases"):
+        for a,b in [(4.017,4.676),(5.904,6.567)]:
+            F.put(k.cabinet,(a+b)/2,6.195,180,b-a,.634,.867,wood,"brass",drawers=3)
     for a,b in [(4.012,4.677),(5.903,7.172),(8.255,9.382)]:
         F.put(k.counter,(a+b)/2,6.195,180,b-a,.678,.054,"stone",z=.867)
     for a,b in [(4.018,4.602),(5.979,6.821)]:
@@ -203,8 +205,9 @@ def kitchen(F,proposed):
     F.put(c.books,6.74,6.126,180,5,z=.921)
     F.put(bath.towel,5.528,5.419,180,.356,.421,.016,"linen",z=.688)
     F.put(life.dish_rack,6.956,6.043,180,z=.921)
-    F.put(k.panel_dishwasher,6.87,6.195,180,wood=wood,metal="brass")
-    F.put(k.cabinet,7.714,6.195,180,1.078,.634,.867,wood,"brass",basin=True)
+    with finish(F.m,"bases"):
+        F.put(k.panel_dishwasher,6.87,6.195,180,wood=wood,metal="brass")
+        F.put(k.cabinet,7.714,6.195,180,1.078,.634,.867,wood,"brass",basin=True)
     F.put(k.workstation,7.714,6.195,180,stone="stone",metal="brass")
     F.put(k.glazed_cooler,8.488,6.195,180,.462,h=.867,rows=4,metal="brass")
     m.cyl((7.296,6.098,.921),.037,.126,"pine",bev=.014)

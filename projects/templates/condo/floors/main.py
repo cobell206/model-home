@@ -1,6 +1,6 @@
 """A one-bedroom flat with a balcony facing a fictional skyline."""
 from shapely.geometry import box
-from housekit import Floor, Room, Opening
+from housekit import Floor, Room, Opening, finish
 
 from housekit import catalog_living as life
 from housekit import catalog_furniture as c, catalog_bath as bath, catalog_kitchen as k
@@ -123,7 +123,8 @@ def kitchen(F):
     for x in (7.034,7.906):
         c.pendant(F,x,2.347,H,1.937,.193,"bronze",opal=True)
     c.pendant(F,5.404,2.557,H,1.917,.237,"bronze",.364,opal=True)
-    c.dining(F,5.404,2.557,.5,"walnut","marine",45,centre=False)
+    with finish(F.m,"dining"):
+        c.dining(F,5.404,2.557,.5,"walnut","marine",45,centre=False)
     F.put(life.vase,5.404,2.557,0,.596,"peacock",z=.76)
     F.put(c.art,3.947,3.177,-90,.642,.812,"celadon","peacock",phase=5.17,z=1.197)
     F.put(life.bar_cart,3.987,3.199,-90,.674,"walnut","bronze",
@@ -134,7 +135,8 @@ def kitchen(F):
     F.put(life.candle,4.144,4.589,0,pot="peacock",z=.49)
     F.put(c.art,8.494,4.728,90,1.67,1.09,"cinnamon","peacock",z=1.12)
     F.put(c.blind,8.49,1.94,90,1.861,.361,"cream",z=2.474)
-    F.put(c.curtains,6.87,6.34,180,2.641)
+    with finish(F.m,"drapes"):
+        F.put(c.curtains,6.87,6.34,180,2.641)
     F.put(c.rug,3.179,.28,0,1.036,1.123,"cream","walnut")
     for y in (1.76,1.95,2.14):
         F.put(bath.hook,2.563,y,-90,z=1.598)

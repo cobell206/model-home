@@ -7,7 +7,16 @@ Both projects are fictional. Both use the [furniture and fixtures catalogue](cat
 | [Two-storey house](../projects/templates/house-2storey/project.toml) | In Today, open the kitchen door from the dining room. Select Proposed to remove the dividing wall and try an island or a wall run. Switch to Upper and choose ocean or terracotta tile in the bath. |
 | [Condo](../projects/templates/condo/project.toml) | Start in Walk, open the glazed door to the balcony and look out at the city. Switch between a sofa and two armchairs. One floor and one state keep both selectors hidden. |
 
+Hover over a blue dot to see the item and its current choice. Click or tap the dot to try a change. **Options** lists the choices by room, including items outside the view. Selections stay in this browser.
+
 ## Two-storey house
+
+| Version | Item | Choices |
+| --- | --- | --- |
+| Ground, Today and Proposed | Sofa fabric | Rust or Deep blue |
+| Ground, Today and Proposed | Base cabinets along the cooking wall, including the dishwasher panel | Original (walnut in Today, dark green in Proposed), Sage or Ivory |
+| Ground, Proposed | Kitchen layout | Island or Wall run |
+| Upper, Proposed | Bath tile | Ocean or Terracotta |
 
 | Kitchen | Living room |
 | --- | --- |
@@ -36,6 +45,14 @@ The ground floor has a concrete drive and timber carport beside the entry, a sto
 Look under the entry bench for shoes, then follow the shelves past the reading chair. Both kitchens have a coffee station, cookbooks and drying dishes. In Proposed the board and knife move with the layout choice. The bedroom has a blanket with a turned edge and a sweater on the bench. The study holds a laptop, pens and a noticeboard. Look for folded laundry under the landing window. Walk around the vehicle to a sheltered patio with herbs, a table for two, string lights and a bicycle.
 
 ## Condo
+
+The first view looks across the dining table toward the balcony. All three choices are in **Living + kitchen** on Main, Today.
+
+| Item | Choices |
+| --- | --- |
+| Curtains by the balcony | Natural, Teal or Coral |
+| Dining set, including the chair frames | Walnut, Light ash or Ebonized |
+| Living room | Sofa or Armchairs |
 
 | Living room and kitchen | Bedroom |
 | --- | --- |
@@ -78,7 +95,7 @@ The command copies the registry, floor modules, palette and furniture sources. I
 
 1. In `project.toml`, set a neutral title, units, sunlight, eye heights, initial mode and ordered floors. Keep the generated ID. The first state on the first floor opens first.
 2. In `floors/<id>.py`, start with the outer outline and one room. Edit openings, lights and `F.eye` together. Update the stair cut, upper hole and rail when moving the flight. The balcony and porch add polygons to `F.exterior_walk` outside the walls.
-3. Adapt `furniture.json`, the designs in `furniture/` and their walking footprints. Keep group IDs, active states and choice tags aligned with the floor code. The house kitchen changes geometry and clearance. Its bath changes only the tile material. The condo demonstrates geometry choices in a single state.
+3. Adapt `furniture.json`, the designs in `furniture/` and their walking footprints. Keep group IDs, active states and choice tags aligned with the floor code. The house kitchen changes geometry and clearance. Its bath changes only the tile material. The condo combines seating and finish choices in a single state.
 4. Set colors in `mats/`. The examples use [procedural surfaces](asset-provenance.md). Review the [model contract](model-contract.md) and [privacy checklist](privacy.md) before adding anything personal.
 
 Build the copy before detailing it. Choose **one** assignment in your shell.

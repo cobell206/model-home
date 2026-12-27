@@ -1,5 +1,15 @@
 {
   "options": [
+    {"id":"drapes", "kind":"material", "floor":"main", "states":["current"],
+     "label":"Curtains", "default":"natural",
+     "choices":[{"id":"natural","label":"Natural","mats":{}},
+                {"id":"teal","label":"Teal","mats":{"canvas":"marine"}},
+                {"id":"coral","label":"Coral","mats":{"canvas":"coral"}}]},
+    {"id":"dining", "kind":"material", "floor":"main", "states":["current"],
+     "label":"Dining set", "default":"walnut",
+     "choices":[{"id":"walnut","label":"Walnut","mats":{}},
+                {"id":"ash","label":"Light ash","mats":{"walnut":"ashwood"}},
+                {"id":"ebony","label":"Ebonized","mats":{"walnut":"ebony"}}]},
     {"id":"staging", "floor":"main", "states":["current"],
      "label":"Living room", "default":"lounge",
      "choices":[{"id":"lounge","label":"Sofa"},{"id":"pair","label":"Armchairs"}]}

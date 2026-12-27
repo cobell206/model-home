@@ -39,7 +39,7 @@ See [project setups](docs/use-cases.md) for each workflow.
 | [Two-storey house](docs/templates.md#two-storey-house) | [Condo](docs/templates.md#condo) |
 | --- | --- |
 | [![House cutaway in the 3D viewer](docs/images/house-2storey-3d.webp)](docs/images/house-2storey-3d.webp) | [![Condo cutaway in the 3D viewer](docs/images/condo-3d.webp)](docs/images/condo-3d.webp) |
-| Open the kitchen to the dining room, compare two layouts and change the bath tile upstairs. | Walk from the kitchen to the balcony and switch the living room from a sofa to two armchairs. |
+| Try sofa fabrics and kitchen cabinet colors. In Proposed, compare kitchen layouts and change the bath tile upstairs. | Try different curtains and dining set finishes, then swap the sofa for two armchairs. |
 
 Both homes are invented. A smaller [loft demo](projects/demo/project.toml) is also included.
 

@@ -1,5 +1,14 @@
 {
   "options": [
+    {"id":"upholstery", "kind":"material", "floor":"lower", "states":["current","remodel"],
+     "label":"Sofa fabric", "default":"rust",
+     "choices":[{"id":"rust","label":"Rust","mats":{}},
+                {"id":"denim","label":"Deep blue","mats":{"rust":"denim"}}]},
+    {"id":"bases", "kind":"material", "floor":"lower", "states":["current","remodel"],
+     "label":"Base cabinets", "default":"original",
+     "choices":[{"id":"original","label":"Original","mats":{}},
+                {"id":"sage","label":"Sage","mats":{"smoked":"sage","ink":"sage"}},
+                {"id":"ivory","label":"Ivory","mats":{"smoked":"oat","ink":"oat"}}]},
     {"id":"layout", "floor":"lower", "states":["remodel"],
      "label":"Kitchen layout", "default":"island",
      "choices":[{"id":"island","label":"Island"},{"id":"galley","label":"Wall run"}]},

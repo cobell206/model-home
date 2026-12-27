@@ -1,5 +1,6 @@
 {
   "oak": ["boards", "#dbb891", 0.3, 0],
+  "ebony": ["veneer", "#342f32", 0.32, 0],
   "walnut": ["veneer", "#875637", 0.3, 0],
   "opal": ["", "#fff6df", 0.45, 0],
   "peacock": ["lime", "#1f5960", 0.38, 0],

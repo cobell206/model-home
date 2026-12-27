@@ -8,6 +8,7 @@
   "stone": ["mineral", "#fbf3de", 0.42, 0],
   "brass": ["brush", "#cb9350", 0.61, 1],
   "wool": ["cloth", "#e8d6bb", 0.05, 0],
+  "denim": ["cloth", "#324c6a", 0.09, 0],
   "rust": ["cloth", "#b96140", 0.09, 0],
   "linen": ["cloth", "#81968e", 0.1, 0]
 }
