@@ -1,4 +1,5 @@
-// Local staged files and real clicks. The scenarios exercise the fictional demo.
+// Local staged files and real clicks. Choose the fixture from the staged project.
+import { templateGroups } from "./templates.mjs";
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -42,7 +43,7 @@ const floor = async(p,id,key)=>{
 };
 const visible = (p,opt)=>p.evaluate(tag=>TEST.cur.meshes.some(m=>m.userData.opt===tag&&m.visible),opt);
 const hidden = (p,sel)=>p.$eval(sel,e=>e.hidden);
-const groups = {
+const demo = {
   async floors(p) {
     assert.equal(await p.title(),'The little loft');
     await shot(p,'home');
@@ -156,8 +157,10 @@ const groups = {
 };
 
 // An optional second fixture uses the one-room sale example in the documentation.
+const manifest = JSON.parse(fs.readFileSync(path.join(base,'data/manifest.json'),'utf8'));
+const groups = templateGroups(manifest,{choose,click,ready,floor,visible,hidden,shot,at,asked}) ?? demo;
 const selected=only.length?only:Object.keys(groups);
-groups.sale = async p => {
+demo.sale = async p => {
   assert.equal(await p.title(),'Studio');
   for (const id of ['state','floor','people','eyes','scan']) assert(await hidden(p,'#'+id));
   assert.equal(await p.evaluate(()=>TEST.S.mode),'walk');
@@ -193,7 +196,7 @@ try {
   p.on('requestfailed',r=>errors.push('Failed '+r.url()));
   await p.setViewport({width:1200,height:820,deviceScaleFactor:1});
   await p.goto(origin+'/#test');
-  await ready(p,selected.includes('sale')?'main-current':'lower-current');
+  await ready(p,manifest.floors[0].states[0].key);
   await wait(100);
   for (const name of selected) {
     await groups[name](p);
