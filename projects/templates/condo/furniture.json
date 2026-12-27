@@ -5,13 +5,14 @@
      "choices":[{"id":"lounge","label":"Sofa"},{"id":"pair","label":"Armchairs"}]}
   ],
   "main": [
-    {"id":"sofa","draw":"sofa","x":8.43,"y":4.71,"rot":90,
+    {"id":"rug","x":6.896,"y":3.25,"rot":0},
+    {"id":"plant","x":5.753,"y":5.693,"rot":0,"z":0.012},
+    {"id":"sofa","draw":"sofa","x":8.43,"y":4.71,"rot":90,"z":0.012,
      "option":{"group":"staging","choice":"lounge"}},
-    {"id":"near","draw":"chair","x":8.26,"y":3.705,"rot":68,
+    {"id":"near","draw":"chair","x":8.26,"y":3.705,"rot":68,"z":0.012,
      "option":{"group":"staging","choice":"pair"}},
-    {"id":"far","draw":"chair","x":8.26,"y":5.48,"rot":112,
+    {"id":"far","draw":"chair","x":8.26,"y":5.48,"rot":112,"z":0.012,
      "option":{"group":"staging","choice":"pair"}},
-    {"id":"rug","x":6.57,"y":3.57,"rot":0},
-    {"id":"table","x":6.47,"y":4.67,"rot":0}
+    {"id":"table","x":6.47,"y":4.67,"rot":0,"z":0.012}
   ]
 }
