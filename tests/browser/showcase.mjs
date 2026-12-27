@@ -5,6 +5,32 @@ import {createRequire} from 'node:module';
 import path from 'node:path';
 import {setTimeout as wait} from 'node:timers/promises';
 
+// Opaque still captures need only the compressed image chunk. Keep it verbatim.
+function plainWebP(bytes) {
+  const src = Buffer.from(bytes);
+  assert.equal(src.toString('ascii',0,4),'RIFF');
+  assert.equal(src.toString('ascii',8,12),'WEBP');
+  assert.equal(src.readUInt32LE(4)+8,src.length);
+  let frame;
+  for (let start=12; start<src.length;) {
+    const type = src.toString('ascii',start,start+4);
+    const size = src.readUInt32LE(start+4);
+    const end = start+8+size+(size%2);
+    assert(end<=src.length);
+    if (type==='VP8 ' || type==='VP8L') {
+      assert(!frame);
+      frame = src.subarray(start,end);
+    } else {
+      assert(['VP8X','ICCP','EXIF','XMP '].includes(type),'Unexpected WebP chunk '+type);
+    }
+    start = end;
+  }
+  assert(frame);
+  const result = Buffer.concat([src.subarray(0,12),frame]);
+  result.writeUInt32LE(result.length-8,4);
+  return result;
+}
+
 const require = createRequire(import.meta.url);
 const puppeteer = require(require.resolve('puppeteer-core', {
   paths: [path.resolve(process.env.HOUSEKIT_MODULES || 'node_modules','..')]
@@ -68,7 +94,8 @@ try {
     await page.mouse.move(2,2);
     await settle();
     await wait(640);
-    await page.screenshot({path:path.join(out,prefix+'-'+name+'.webp'),type:'webp',quality:94});
+    const bytes = await page.screenshot({type:'webp',quality:94});
+    fs.writeFileSync(path.join(out,prefix+'-'+name+'.webp'),plainWebP(bytes));
     console.log(prefix,name);
   }
   async function picker() {
