@@ -17,7 +17,7 @@ Keep the notices in the staged `lib/` directory with the corresponding modules.
 ```
 ISC License
 
-Copyright (c) 2016, Mapbox
+Copyright (c) 2024, Mapbox
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
 with or without fee is hereby granted, provided that the above copyright notice
