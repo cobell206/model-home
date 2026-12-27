@@ -191,3 +191,34 @@ def island(m):
 | catalog_bath | shower | Set flush=True to omit the curb and carry the glass and door hinge down to the floor. |
 
 Run `python -I -m unittest discover -s tests -v` after placing objects. The template placement test samples the centre and four inset extremes of the lowest contact patch of each registered small builder and checks the actual world-space surface triangles within 5 mm. Folded clothing on crowned upholstery can lift away at the edges. Build the support first, including any rugs. Check the edges, moving parts and hanging textiles visually as well.
+
+## Garden plants and beds
+
+Import `housekit.catalog_garden`. The [Garden house palette](../projects/templates/house-2storey/mats/garden.json) supplies the planting colors. Include those rows once in the project palette. The builders use the kit’s procedural garden texture and model the leaves, flowers and stems as geometry.
+
+Place each plant at soil level. Give it a distinct integer `seed` to vary the leaves, habit and color distribution. Reusing that seed keeps the plant the same across versions. Sizes are nominal and individual shoots can extend past them. Allow room around paths and windows. The [ground floor](../projects/templates/house-2storey/floors/lower.py) keeps beds outside the walk area.
+
+| Builder | Placement and adjustments |
+| --- | --- |
+| mulch_bed | Pass a simple plan polygon as a list of XY pairs at lawn height. The soil sits 35 mm higher. Set the rim material and edge width in metres. Allow room to inset every edge without losing corners. |
+| boxwood | Clipped evergreen ball with a short trunk. Set radius r. |
+| hedge | Run of clipped evergreens extending length metres along +X from the end centre. Set height h and depth d. |
+| hydrangea | Broad flowering shrub with multiple stems and clusters of florets. Set h and choose porcelain or blush for bloom. |
+| fountain_grass | Arching blades with tall golden seed heads. Allow about 1.5 times h for the spread. |
+| hosta | Low perennial rosette with folded leaves. Set radius r. |
+| salvia | Compact groundcover with purple spikes. Set h including the flower stems. |
+| serviceberry | Ornamental tree with a flared trunk, tapered forks and distinct leafy crowns. Set h and allow about h for the spread. |
+
+For example, plant a flowering shrub behind a pair of low perennials.
+
+```python
+from housekit import catalog_garden as garden
+
+def border(m):
+    garden.mulch_bed(m, [(0,0), (2,0), (2,1.5), (0,1.5)])
+    with m.at(1, .93, .035):
+        garden.hydrangea(m, h=.94, seed=1)
+    for seed, x in enumerate((.48, 1.52), start=2):
+        with m.at(x, .36, .035):
+            garden.hosta(m, r=.27, seed=seed)
+```
