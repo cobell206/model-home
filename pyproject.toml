@@ -13,8 +13,14 @@ dependencies = [
 ]
 
 [tool.setuptools]
-packages = ["housekit", "housekit.viewer"]
-package-dir = {housekit = "engine/housekit", "housekit.viewer" = "viewer"}
+packages = ["housekit", "housekit.viewer", "housekit.templates"]
+package-dir = {housekit = "engine/housekit", "housekit.viewer" = "viewer", "housekit.templates" = "projects/templates"}
 
 [tool.setuptools.package-data]
 "housekit.viewer" = ["*.html", "*.css", "*.js"]
+"housekit.templates" = [
+  "condo/project.toml", "condo/furniture.json", "condo/floors/*.py",
+  "condo/furniture/*.py", "condo/mats/*.json",
+  "house-2storey/project.toml", "house-2storey/furniture.json", "house-2storey/floors/*.py",
+  "house-2storey/furniture/*.py", "house-2storey/mats/*.json",
+]

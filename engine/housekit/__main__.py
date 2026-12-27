@@ -3,8 +3,10 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import tempfile
+import uuid
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -21,9 +23,39 @@ def env():
                 os.environ.setdefault(key.strip(), val.strip().strip("\"'"))
 
 
+TEMPLATES = ("templates/condo", "templates/house-2storey")
+PROJECT_FILES = ("project.toml", "furniture.json", "floors/*.py", "furniture/*.py", "mats/*.json")
+
+
+def new_project(template, destination):
+    """Create an independent project using only the template's model sources."""
+    if template not in TEMPLATES:
+        raise ValueError("Unknown template")
+    package = Path(__file__).resolve().parent
+    source = package/template
+    if not source.is_dir():
+        source = package.parents[1]/"projects"/template
+    if not (source/"project.toml").is_file():
+        raise FileNotFoundError(f"Missing {template}")
+    root = Path(destination)
+    root.mkdir(parents=True, exist_ok=False)
+    (root/"inputs").mkdir()
+    for pattern in PROJECT_FILES:
+        for file in source.glob(pattern):
+            target = root/file.relative_to(source)
+            target.parent.mkdir(exist_ok=True)
+            if pattern == "project.toml":
+                # Keep local choices separate without deriving a public ID from a private path.
+                text = re.sub(r"^id\s*=.*$", f'id = "home_{uuid.uuid4().hex}"',
+                              file.read_text(), count=1, flags=re.MULTILINE)
+                target.write_text(text)
+            else:
+                shutil.copyfile(file, target)
+
+
 def digest(p):
     h = hashlib.sha256()
-    for pattern in ("project.toml", "furniture.json", "floors/*.py", "furniture/*.py", "mats/*.json"):
+    for pattern in PROJECT_FILES:
         for f in sorted(p.root.glob(pattern)):
             h.update(f.relative_to(p.root).as_posix().encode())
             h.update(f.read_bytes())
@@ -142,10 +174,25 @@ def test(p):
 def main():
     env()
     cli = argparse.ArgumentParser()
-    cli.add_argument("action", choices=["build","bake","pack","serve","test"])
     cli.add_argument("--project", default=os.getenv("HOUSEKIT_PROJECT"))
     cli.add_argument("--port", type=int, default=8000)
+    actions = cli.add_subparsers(dest="action", required=True)
+    new = actions.add_parser("new", help="Copy a built-in template to a new directory")
+    new.add_argument("--from", dest="template", choices=TEMPLATES, required=True)
+    new.add_argument("destination", type=Path)
+    for action in ("build", "bake", "pack", "serve", "test"):
+        command = actions.add_parser(action)
+        command.add_argument("--project", default=argparse.SUPPRESS)
+        if action == "serve":
+            command.add_argument("--port", type=int, default=argparse.SUPPRESS)
     args = cli.parse_args()
+    if args.action == "new":
+        try:
+            new_project(args.template, args.destination)
+        except FileExistsError:
+            cli.error(f"Destination already exists: {args.destination}")
+        print(args.destination)
+        return
     if not args.project:
         cli.error("Set --project or HOUSEKIT_PROJECT")
     if args.action == "serve":
