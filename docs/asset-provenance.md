@@ -3,6 +3,7 @@
 | Asset | Source and rights status |
 | --- | --- |
 | Garden house | Original two-storey demo adapted locally. The dining set, wall removal, garden, porch, study, roof and layout variants use procedural geometry. |
+| Fitted kitchen, suite and yard | Original procedural casework, equipment, bath fittings, firebox, paving and carport. The vehicle uses the local procedural vehicle module. No imported imagery. |
 | Condo | Invented dimensions, furniture, cushions, plants, geometric wall decoration and skyline built from local primitives. The skyline uses two rows of tinted planes over the generated sky. |
 | Template materials | Original color values in each project’s mats directory plus the built-in palette. Procedural textures and relief use the generators in engine/housekit/textures.py. |
 | Demo geometry, palette and furniture | Invented for this repository. Distribution depends on the owner's pending license choice. |

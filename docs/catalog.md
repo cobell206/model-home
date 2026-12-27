@@ -1,6 +1,6 @@
 # Furniture and fixtures
 
-The three modules below expose 62 builders. They ship as ordinary modules of the engine. All dimensions are metres. Give the builder a model or use `F.put` with a footprint as in the [model contract](model-contract.md). Most anchors are at the back centre with the room toward +Y. The tables below identify pieces with other anchors. Use a separate footprint for each object that blocks walking. Rugs, wall pieces and small objects on other furniture need none.
+The catalogue modules ship as ordinary modules of the engine. All dimensions are metres. Give the builder a model or use `F.put` with a footprint as in the [model contract](model-contract.md). Most anchors are at the back centre with the room toward +Y. The tables below identify pieces with other anchors. Use a separate footprint for each object that blocks walking. Rugs, wall pieces and small objects on other furniture need none.
 
 ```python
 from housekit import catalog_furniture as c, catalog_kitchen as k, catalog_bath as b
@@ -115,5 +115,17 @@ The additional builders below live in `housekit.catalog_kitchen`. The [ground fl
 | steam_tower | Compact steam oven, warming drawer and storage. Match d, h, wood and metal to the cold columns. Use h ≥ 2.25 for tall units. |
 | panel_dishwasher | Full-overlay door with a horizontal pull. Match w, d, h, wood and metal to the open-top cabinet beside it. Add a counter above. |
 | workstation | Floor anchor. One slab, undermount bowl, ledges, drain grate, roll-up rack, board and pull-down mixer. Set underside z, thickness t and footprint w by d. Use prep=True for a smaller mixer without board or rack. Place over a cabinet with basin=True. |
-| waterfall_island | Thick stone top with two matching end drops, prep basin, drawers, fluted back and seats stools. Default footprint (-1.285, -.19, 1.285, 1.04). Allow .60 per stool between the .074 end panels. |
+| waterfall_island | Thick stone top with two matching end drops, prep basin, drawers, fluted back and a row of stools controlled by seats. Default footprint (-1.285, -.19, 1.285, 1.04). Allow .60 per stool between the .074 end panels. |
 | task_strip (F) | Call with F, x, y, rot and width w under a wall cabinet. Set underside z and total power for the distributed light. |
+
+## Vehicle
+
+Import `housekit.catalog_vehicles`. Run `write_materials(project_root)` once in a new project. The two-storey example already includes the palette. Place `offroader` on the paving surface at the midpoint between the axles, nose toward local +Y. Use the same yaw for its footprint. Leave clearance beyond the body for side mirrors. The builder accepts colour, hardtop, spare, steps, rails and interior.
+
+```python
+from housekit import catalog_vehicles as vehicles
+
+def park(F,x,y,yaw,grade):
+    F.put(vehicles.offroader,x,y,yaw,z=grade,colour="slate",rails=True,
+          foot=vehicles.FOOT["offroader"])
+```

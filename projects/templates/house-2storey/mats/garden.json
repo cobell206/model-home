@@ -1,4 +1,5 @@
 {
+  "concrete": ["brush", "#c4bcb0", 0.08, 0],
   "grass": ["garden", "#81a063", 0.04, 0],
   "hedge": ["garden", "#42694e", 0.08, 0],
   "leaf": ["garden", "#669852", 0.08, 0],

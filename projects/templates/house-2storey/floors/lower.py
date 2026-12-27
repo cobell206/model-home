@@ -1,4 +1,5 @@
 """Remove the entire cross wall between the kitchen and dining room."""
+from math import sin, cos, pi
 from shapely.geometry import box
 from housekit import Floor, Room, Opening
 
@@ -57,6 +58,10 @@ def build(state):
     for x,y in ((2.48,1.523),(2.5,4.36),(4.91,4.34),(7.96,4.5)):
         F.light(x,y,H,1.145)
     c.pendant(F,6.722,1.333,H,1.829,.274)
+    # A 1.44 m board repeat has eight rows. Bring each oak plank to 24 cm.
+    for face in m.faces:
+        if face["mat"]=="oak":
+            face["uv"] *= .75
     F.eye = [4.53,2.36,36] if proposed else [3.16,1.01,-15]
     return F
 
@@ -71,6 +76,7 @@ def lounge(F):
           foot=(-.97,0,.97,.9))
     for x,angle,mat in [(2.167,15,"wool"),(3.31,-18,"linen")]:
         F.put(c.pillow,x,5.592,180+angle,.393,mat,z=.493)
+    F.put(c.blind,2.424,6.199,180,1.686,.284,"wool",z=2.372)
     F.put(c.rug,2.509,3.178,0,2.386,2.406,"wool","ink")
     F.put(c.coffee_table,2.357,4.442,0,.914,.524,"smoked","ashwood",
           foot=(-.457,-.262,.457,.262))
@@ -105,10 +111,17 @@ def hearth(F):
             m.box(-.545,.341,z,.545,.366,z+.017,"brass")
         for x in (-.528,.528):
             m.box(x-.009,.341,.185,x+.009,.366,.9,"brass")
-        for i in range(13):
-            x = (i-6)*.075
-            m.lathe([(.032,0),(.028,.065),(.016,.12),(0,.163+.041*(i%4))],
-                    (x,.356,.242),"honey",seg=9)
+        for i in range(17):
+            # Lean each flame independently, with a pale luminous centre.
+            x = (i-8)*.056
+            h = .104+.113*(.5+.5*sin(3.7*i))+.092*(1-abs(i-8)/8)
+            for r,y,scale,mat in [(.042,.354,1,"honey"),(.022,.376,.6,"glow")]:
+                rings = []
+                for a,t in ((.72,0),(1,.19),(.54,.52),(.12,.92),(.04,1)):
+                    xc = x+.027*t*sin(i*4+t*6)
+                    rings.append([(xc+r*a*cos(j*pi/4),y+r*.34*a*sin(j*pi/4),
+                                   .319+h*scale*t) for j in range(8)])
+                m.loft(rings,mat)
         for i in range(3):
             with m.at(-.408,.36,.236+i*.052,(-1)**i*2):
                 m.cyl((0,0,0),.036,.819,"smoked" if i==1 else "graphite","x",10)
@@ -158,6 +171,10 @@ def kitchen(F,proposed):
               upper=True,crown=True,z=1.51)
         k.task_strip(F,(a+b)/2,5.88,180,b-a-.032,z=1.514)
     F.lights.append((5.29,5.691,1.68,.428,1.44,.143))
+    for x in (4.566,6.675):
+        m.box(x-.044,6.153,1.106,x+.044,6.166,1.194,"oat")
+        for dx in (-.018,.018):
+            m.cyl((x+dx,6.15,1.15),.014,.004,"metal","y",12)
     F.put(k.preparation,6.292,6.101,180,z=.921)
     F.put(k.espresso,4.333,6.092,180,"celadon",z=.921)
     F.put(k.cup,4.592,5.779,160,z=.921)
@@ -165,10 +182,13 @@ def kitchen(F,proposed):
     F.put(k.cabinet,7.714,6.195,180,1.078,.634,.867,wood,"brass",basin=True)
     F.put(k.workstation,7.714,6.195,180,stone="stone",metal="brass")
     F.put(k.glazed_cooler,8.488,6.195,180,.462,h=.867,rows=4,metal="brass")
+    m.cyl((7.296,6.098,.921),.037,.126,"pine",bev=.014)
+    m.cyl((7.296,6.098,1.047),.013,.041,"brass")
+    m.cyl((7.292,6.098,1.088),.006,.062,"brass","x",10)
     F.put(c.plant,8.528,5.893,0,.452,"china",z=.921)
     F.put(c.blind,7.73,6.173,180,1.747,.328,"wool",z=2.434)
     # Flush right-hand bank, deep enough for the two independent columns.
-    F.block(0,0,0,8.67,3.008,9.4,5.515)
+    F.block(0,0,0,8.67,2.981,9.4,5.5)
     F.put(k.glazed_cooler,9.394,3.257,90,.49,.665,wood=upper,metal="brass")
     for y,side in [(3.812,1),(4.426,-1)]:
         F.put(k.panel_cold,9.394,y,90,wood=upper,metal="brass",side=side)
@@ -180,7 +200,13 @@ def kitchen(F,proposed):
         with option(F,"layout","island") as active:
             if active:
                 for x in (5.42,6.34,7.26):
-                    c.pendant(F,x,3.854,H,1.962,.189,"brass",.417)
+                    c.pendant(F,x,3.854,H,2.056,.183,"brass",.417)
+                    m.lathe([(.0,0),(.059,.009),(.103,.046),(.12,.107),(.118,.132)],
+                            (x,3.854,1.927),"glow",seg=28,layer="top")
+                    m.lathe([(.171,0),(.186,0),(.186,.016),(.171,.016),(.171,0)],
+                            (x,3.854,2.048),"brass",layer="top")
+                    m.cyl((x,3.854,2.244),.018,.156,"brass",layer="top",bev=.003)
+                F.put(c.art,4.001,4.192,-90,1.114,.892,"cinnamon","pine",z=1.031)
         with option(F,"layout","galley") as active:
             if active:
                 F.put(c.art,4.001,4.192,-90,1.19,.871,"celadon","pine",z=1.492)
@@ -206,37 +232,45 @@ def powder_room(F):
 
 def garden(F):
     m = F.m
-    m.box(-2.89,-2.96,-.32,10.55,7.28,-.16,"grass",flat=.84)
+    # Keep the lawn mesh out from under paving, including its grass blades.
+    for a,b,u,v in [(-5.35,-4.6,-4.27,7.28),(-4.27,4.396,-1.94,7.28),
+                    (-1.94,4.396,0,4.59),
+                    (-.296,-4.6,1.17,-3.141),(-.296,-1.838,1.17,-1.23),
+                    (-.296,-1.23,.85,0),(-.296,0,0,4.396),(2.947,-4.6,10.55,-1.23),
+                    (3.29,-1.23,10.55,0),(9.6,0,10.55,7.28),(-1.94,6.4,9.6,7.28)]:
+        m.box(a,b,-.32,u,v,-.16,"grass",flat=.84)
+    driveway(F)
     m.box(.85,-1.23,-.159,3.29,0,0,"cedar")
     F.exterior_walk.append(box(.85,-1.23,3.29,0))
     m.box(.68,-1.4,2.44,3.46,0,2.57,"ink","top")
     for x in (1,3.14):
         m.box(x-.065,-1.15,0,x+.065,-1.02,2.44,"stone")
-    for x0,x1 in [(-.72,.64),(3.51,9.5)]:
+    for x0,x1 in [(.103,.64),(3.51,9.5)]:
         m.box(x0,-1.04,-.16,x1,-.62,.23,"hedge",flat=.8)
         for i in range(round((x1-x0)/.48)):
             x = x0+.24+i*.48
             m.lathe([(.18,0),(.24,.14),(.22,.31),(.1,.41),(0,.43)],
                     (x,-.83,.05),"leaf" if i%3 else "hedge",seg=9)
-    for x in (1.42,2.05,2.68):
-        m.box(x-.29,-1.8,-.16,x+.29,-1.26,-.09,"stone",flat=.93)
-    for x in (-2.5,10.2):
-        m.box(x-.21,1,-.16,x+.21,7.04,.42,"hedge",flat=.87)
-    m.box(-2.71,6.7,-.16,9.61,7.1,.43,"leaf",flat=.86)
+    m.box(9.99,1,-.16,10.41,7.04,.42,"hedge",flat=.87)
+    m.box(-4.86,6.7,-.16,10.41,7.1,.43,"leaf",flat=.86)
 
     # Staggered foliage, a picket screen and a jointed front walk.
     for i in range(12):
         x = 3.733+i*.493
         F.put(c.plant,x,-.564,0,.564+.154*(i%3),"hedge",9,z=-.156)
-    for i in range(36):
-        x = -2.656+i*.342
+    for i in range(45):
+        x = -4.97+i*.342
         m.box(x,7.128,-.16,x+.315,7.169,1.197,"cedar")
-    for i in range(10):
-        x = -2.675+i*1.351
+    for i in range(12):
+        x = -4.998+i*1.389
         m.box(x,7.04,-.16,x+.087,7.18,1.266,"smoked")
         m.box(x-.01,7.032,1.266,x+.097,7.189,1.299,"ink")
-    for y in (-2.646,-2.085):
-        m.box(1.17,y-.25,-.158,2.947,y+.269,-.14,"slate")
+    # A turned pair of porch planters and a cedar soffit.
+    for x in (.503,3.635):
+        F.put(c.plant,x,-1.329,0,1.041,"smoked",17,z=-.158)
+    for j in range(21):
+        x = .709+j*.131
+        m.box(x,-1.371,2.418,x+.124,-.013,2.441,"cedar","top")
     for x in (1.,3.14):
         m.box(x-.112,-1.197,0,x+.112,-.997,.366,"stone")
         m.box(x-.122,-1.207,.366,x+.122,-.987,.417,"ink")
@@ -249,3 +283,64 @@ def garden(F):
         m.box(x,-.042,.61,x+.068,-.002,2.424,"base")
     for z in (.612,2.36):
         m.box(5.47,-.053,z,8.13,-.003,z+.068,"base")
+
+
+def driveway(F):
+    from housekit import catalog_vehicles as vehicles
+
+    m = F.m
+    # Recessed joint bed below the broomed panels, walk and public sidewalk.
+    def paving(x0,y0,x1,y1,nx,ny):
+        m.box(x0,y0,-.18,x1,y1,-.014,"shadow",skip="d")
+        w,d = (x1-x0)/nx,(y1-y0)/ny
+        for i in range(nx):
+            for j in range(ny):
+                x,y = x0+i*w,y0+j*d
+                m.box(x+.006,y+.006,-.015,x+w-.006,y+d-.006,0,"concrete",skip="d")
+        F.exterior_walk.append(box(x0,y0,x1,y1))
+    paving(-4.27,-4.6,-.296,4.396,2,5)
+    paving(-5.35,-5.97,10.55,-4.6,11,1)
+    paving(1.17,-4.6,2.947,-1.23,1,5)
+    paving(-.296,-3.141,1.17,-1.838,2,1)
+    # A flat timber-lined carport tucked under the eave beside the stair.
+    m.box(-4.317,-.94,2.46,-.085,4.449,2.625,"roofing","top")
+    m.box(-4.29,-.916,2.432,-.11,4.437,2.46,"ashwood","top")
+    for i in range(17):
+        x = -4.243+i*.251
+        m.box(x,-.916,2.624,x+.021,4.426,2.649,"roofing","top")
+    for x in (-4.121,-.432):
+        for y in (-.711,4.208):
+            m.box(x-.071,y-.071,0,x+.071,y+.071,2.439,"smoked")
+            m.box(x-.097,y-.097,0,x+.097,y+.097,.289,"ink")
+            F.block(x,y,0,-.099,-.099,.099,.099)
+        m.box(x-.085,-.92,2.274,x+.085,4.431,2.432,"smoked","top")
+    for x in (-3.65,-.914):
+        for y in (.01,3.526):
+            m.cyl((x,y,2.419),.066,.013,"glow",layer="top")
+    for j in range(18):
+        x = -4.113+j*.214
+        m.box(x,4.303,0,x+.143,4.356,2.427,"cedar")
+    # Nose faces the sidewalk. Use the same transform for the obstacle and body.
+    F.put(vehicles.offroader,-2.182,-.906,174,colour="slate",rails=True,
+          foot=vehicles.FOOT["offroader"])
+    for x,y,n in [(-4.733,-4.189,15),(.198,-4.174,2)]:
+        for i in range(n):
+            cy = y+.572*i
+            r = .268+.036*(i%3)
+            m.lathe([(.186,0),(r,.22),(.91*r,.371),(.63*r,.497),(0,.551)],
+                    (x,cy,-.16),"leaf" if i%3 else "hedge",seg=12)
+    for x,y,h in [(.753,-3.79,.736),(.545,-1.487,.581),(-4.85,-3.37,1.16),
+                  (-4.78,-1.76,.819),(-4.91,.633,1.261),(3.65,-2.154,1.431)]:
+        F.put(c.plant,x,y,0,h,"hedge",14,z=-.16)
+    # A low retaining edge around the recessed beds.
+    for x,y0,y1 in [(-4.316,-4.592,4.397),(-.296,-4.592,-3.194),(-.296,-1.785,-.006)]:
+        m.box(x,y0,-.16,x+.046,y1,.018,"concrete")
+    m.box(-.286,-3.194,-.16,1.16,-3.143,.018,"concrete")
+    m.box(-.286,-1.836,-.16,1.16,-1.785,.018,"concrete")
+    for x in (.971,3.137):
+        for y in (-4.22,-1.634):
+            m.cyl((x,y,-.16),.044,.539,"ink",seg=12)
+            m.cyl((x,y,.379),.052,.078,"glow",seg=12)
+            m.cyl((x,y,.457),.061,.019,"ink",seg=12)
+    for x in (1,3.14):
+        F.block(x,-1.097,0,-.123,-.111,.123,.111)
