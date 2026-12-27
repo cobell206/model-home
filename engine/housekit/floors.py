@@ -30,6 +30,7 @@ class Floor:
     def __init__(s, outline, rooms, openings, new=None, solids=(), cut=1.9, holes=None):
         s.m = Model(cut); s.outline = outline; s.rooms = rooms; s.op = openings; s.new = new; s.holes = holes; s.obst = []; s.lights = []; s.portals = []; s.low = []; s.outside = []; s.doors = {}
         s.solids = list(solids)
+        s.exterior_walk = []  # Open decks join the walk mask without adding walls or a ceiling.
         if holes is not None: s.obst.extend(polys(holes))
         s.build()
     def build(s):
@@ -155,7 +156,7 @@ class Floor:
                             ext=False, shut=True, lo=min(across)-.01, hi=max(across)+.01, span=tuple(sorted(span)), axis=axis, z0=z0, most=most)
     def walk(s):
         """Where people can stand with every door out of the way; the page adds each door as it stands (s.doors)."""
-        g = [r.poly for r in s.rooms if r.walk]
+        g = [r.poly for r in s.rooms if r.walk] + s.exterior_walk
         for o in s.op:
             if o.z0 < .05 and not o.depth and o.z1 > 1.6 and (not o.k.get('shut') or getattr(o, 'door', False)): a, b = o.span; g.append(sbox(a, o.lo-.02, b, o.hi+.02) if o.axis == 'x' else sbox(o.lo-.02, a, o.hi+.02, b))
         f = unary_union(g).buffer(.005).difference(unary_union(s.obst) if s.obst else Polygon()).buffer(-.17).simplify(.01); f = [p for p in polys(f) if p.area > .15]

@@ -109,12 +109,16 @@ function sync() {
   const walk = S.mode==='walk';
   for (const b of $('mode').children) pressed(b,b.dataset.v===S.mode);
   for (const b of $('floor').children) pressed(b,b.dataset.v===floor.id);
+  $('roof').hidden = S.mode!=='3d' || !!scan || !cur.meshes.some(m=>m.userData.layer==='cover');
+  const covered = S.roof && !$('roof').hidden;
+  pressed($('roof'),covered);
   for (const m of cur.meshes) {
     const layer=m.userData.layer;
     if (layer==='glass') {
-      m.material.clippingPlanes=walk?[]:[new T.Plane(new T.Vector3(0,-1,0),cur.elevation+cur.meta.cut)];
+      m.material.clippingPlanes=walk||covered?[]:[new T.Plane(new T.Vector3(0,-1,0),cur.elevation+cur.meta.cut)];
     }
-    m.visible = chosen(cur,m) && (layer==='top'?walk:layer==='cap'?!walk:true);
+    const full = walk || covered;
+    m.visible = chosen(cur,m) && (layer==='cover'?covered:layer==='top'?full:layer==='cap'?!full:true);
   }
   $('people').hidden = !people || walk || !!scan;
   if (people) {
@@ -191,6 +195,7 @@ $('floor').hidden=config.floors.length===1;
 for (const b of $('mode').children) b.onclick=()=>{ S.mode=b.dataset.v; reset(); };
 select($('eyes'),config.eyes.map(h=>({id:h,label:format(h)})),S.eye,h=>{ S.eye=h; redraw(); });
 $('people').onclick=()=>{ S.people=!S.people; sync(); };
+$('roof').onclick=()=>{ S.roof=!S.roof; sync(); };
 $('home').onclick=reset;
 $('scan').onclick=async()=>{
   if (scan) { scene.remove(scan); scan=null; }
@@ -213,7 +218,7 @@ function startWalk() {
 }
 function reset() {
   if (!cur) return;
-  tape=[]; S.measuring=false; keys.clear(); hover(); hint('');
+  tape=[]; S.measuring=false; S.roof=false; keys.clear(); hover(); hint('');
   const [x,y,X,Y]=cur.meta.bounds, w=X-x, d=Y-y;
   const center=W((x+X)/2,(y+Y)/2,cur.elevation+cur.meta.cut*.34);
   const aspect=innerWidth/innerHeight, plan=S.mode==='plan', walk=S.mode==='walk';
