@@ -440,3 +440,226 @@ def preparation(m,wood="smoked"):
         x,y = .104+.044*i,.128+.017*i*i
         m.tube([(.104,.133,.042),(x,y,.243+i*.024)],.006,wood,7)
         m.cyl((x,y,.231+i*.024),.021,.047,wood,seg=12,bev=.01)
+
+
+def _oven_front(m, w, d, lo, hi, steel, trim):
+    a = w/2
+    _box(m,-a,d-.048,lo,a,d,hi,steel)
+    _box(m,.042-a,d,lo+.049,a-.042,d+.006,hi-.115,"screen")
+    _box(m,.073-a,d+.006,lo+.08,a-.073,d+.009,hi-.146,"smoke")
+    for i in range(3):
+        z = lo+.109+i*(hi-lo-.3)/2
+        m.box(.083-a,d+.009,z,a-.083,d+.011,z+.005,"graphite")
+    c.pull(m,0,d,hi-.053,w-.075,trim,r=.016)
+    for x in (-a+.055,a-.055):
+        m.cyl((x-.007,d+.064,hi-.053),.018,.014,steel,"x",14)
+
+
+def pro_range(m,w=1.2192,d=.711,steel="inox",trim="alloy"):
+    """Six sealed burners, right griddle, two ovens. Cooking surface at .934."""
+    a = w/2
+    m.box(.037-a,.032,0,a-.037,d-.081,.13,"shadow")
+    m.box(-a,.026,.097,a,d-.046,.902,"graphite")
+    _box(m,-a,.027,.89,a,.091,1.115,steel)
+    _box(m,-a,.024,1.103,a,.109,1.123,trim)
+    for x in np.linspace(.055-a,a-.055,35):
+        m.box(x-.009,.091,1.054,x+.009,.094,1.084,"graphite")
+    _box(m,-a,d-.055,.091,a,d,.183,steel)
+    for i in range(4):
+        z = .107+i*.016
+        m.box(.047-a,d,z,a-.047,d+.002,z+.006,"shadow")
+    for x,fraction in ((-.195*w,.61),(.305*w,.39)):
+        with m.at(x):
+            _oven_front(m,w*fraction-.009,d,.189,.741,steel,trim)
+    _box(m,-a,d-.074,.749,a,d+.004,.898,steel)
+    for j,x in enumerate(np.linspace(.082-a,a-.082,9)):
+        z = .818
+        _disc(m,x,d+.003,z,.048,.011,"graphite")
+        _disc(m,x,d+.014,z,.04,.012,trim,24)
+        _disc(m,x,d+.026,z,.035,.032,steel,24,.005)
+        _box(m,x-.01,d+.056,z-.026,x+.01,d+.069,z+.03,trim,.004)
+        m.box(x-.003,d+.069,z+.013,x+.003,d+.071,z+.027,"shadow")
+        _disc(m,x,d+.004,.877,.004,.003,"cinnamon" if j<7 else "glow",8,0)
+    # One heavy perimeter casting for each pair of burners.
+    pitch = (w-.04)/4
+    for i in range(3):
+        cx = .02-a+pitch*(i+.5)
+        with m.at(cx,0,.902):
+            for x in (-pitch/2+.008,pitch/2-.008):
+                m.box(x-.007,.099,.001,x+.007,d-.055,.032,"shadow")
+            for y in (.109,(d+.045)/2,d-.065):
+                m.box(.015-pitch/2,y-.008,.001,pitch/2-.015,y+.008,.032,"shadow")
+            for j in range(2):
+                y = .109+(j+.5)*(d-.174)/2
+                r = .048 if i==1 or j else .057
+                m.cyl((0,y,0),r+.019,.005,steel,seg=20)
+                m.cyl((0,y,.005),r,.014,trim,seg=20)
+                m.cyl((0,y,.019),r+.004,.006,"shadow",seg=20,bev=.002)
+                for angle in range(0,360,45):
+                    with m.at(0,y,0,angle):
+                        length = (pitch/2-.012 if angle%180==0 else (d-.174)/4-.006)
+                        m.box(.039,-.007,.018,length*(1.414 if angle%90 else 1),.007,.032,"shadow")
+    x = a-.02-pitch
+    _box(m,x,.1,.902,a-.02,d-.055,.922,"inox")
+    for u in (x,a-.031):
+        m.box(u,.101,.92,u+.011,d-.057,.947,steel)
+    m.box(x+.022,d-.098,.922,a-.042,d-.073,.924,"graphite")
+
+
+def pot_filler(m,reach=.49,metal="gilt"):
+    """Twin swivel arms folded across a wall flange at the supply height."""
+    _disc(m,0,0,0,.046,.026,metal)
+    _disc(m,0,.025,0,.019,.064,metal)
+    for x,y,z in [(0,.084,0),(-reach*.52,.126,.06),(-reach*.085,.219,.12)]:
+        m.cyl((x,y,z-.033),.021,.11,metal,seg=14,bev=.003)
+        if z!=.06:
+            m.cyl((x,y,z+.077),.011,.019,metal,seg=10)
+            m.cyl((x-.071,y,z+.095),.007,.088,metal,"x",10)
+    m.tube([(0,.084,.026),(-reach*.52,.126,.026)],.013,metal)
+    m.tube([(-reach*.52,.126,.115),(-reach*.085,.219,.115)],.013,metal)
+    m.cyl((-reach*.085,.219,.001),.014,.089,metal,bev=.002)
+
+
+def plaster_hood(m,w=1.36,d=.64,h=.94,plaster="paint",metal="gilt"):
+    """Flared plaster canopy. Anchor at the underside, behind the baffle."""
+    from .geom import top
+    a = w/2
+    _box(m,-a,0,0,a,d,.134,plaster,.024)
+    _box(m,-a-.006,-.002,.033,a+.006,d+.006,.092,metal,.021)
+    for x in np.linspace(.056-a,a-.056,8):
+        _disc(m,x,d+.005,.061,.006,.004,metal,10)
+    m.box(.062-a,.058,-.006,a-.062,d-.054,0,"graphite")
+    for x in np.linspace(.166-a,a-.166,26):
+        m.box(x-.008,.086,-.012,x+.008,d-.117,-.006,"inox")
+    for x in (.099-a,a-.099):
+        m.cyl((x,d-.101,-.01),.029,.005,"glow",seg=16)
+    with top(m):
+        m.loft([rrect(-a+i,0,a-i,d-i*1.32,.024,.133+(h-.133)*z,5)
+                for i,z in [(0,0),(.012,.09),(.068,.24),(.147,.41),
+                            (.196,.57),(.215,.75),(.215,1)]],plaster)
+
+
+def panel_cold(m,w=.61,d=.665,h=2.55,wood="oat",metal="gilt",side=1):
+    """Integrated refrigerator or freezer. Pair opposite pull sides."""
+    a = w/2
+    m.box(.016-a,.016,0,a-.016,d-.07,.11,"shadow")
+    m.box(-a,0,.1,a,d-.023,h,wood)
+    for z,height in ((.104,1.944),(2.054,h-2.058)):
+        with m.at(0,d-.022,z):
+            shaker(m,w-.006,height,wood,.071)
+    c.pull(m,side*(a-.041),d,1.134,1.12,metal,True,.014)
+    c.pull(m,side*(a-.041),d,2.185,.144,metal,True)
+    for i in range(4):
+        m.box(.044-a,d-.07,.02+.017*i,a-.044,d-.066,.027+.017*i,"graphite")
+
+
+def glazed_cooler(m,w=.48,d=.634,h=2.55,wood="oat",metal="gilt",rows=10):
+    """Glass-front wine storage with timber racks. Short units fit below a counter."""
+    a = w/2
+    end = min(2.048,h-.006)
+    m.box(-a,.01,.09,a,d-.406,end,"shadow")
+    m.box(.018-a,.015,0,a-.018,d-.048,.104,"graphite")
+    for i in range(4):
+        m.box(.034-a,d-.048,.017+i*.018,a-.034,d-.043,.024+i*.018,"inox")
+    for s in (-1,1):
+        x = s*(a-.026)
+        m.box(x-.024,d-.407,.1,x+.024,d,end,"graphite")
+    for z in (.102,end-.069):
+        m.box(.05-a,d-.406,z,a-.05,d,z+.067,"graphite")
+    for i,z in enumerate(np.linspace(.201,end-.231,rows)):
+        m.box(.051-a,d-.395,z,a-.051,d-.052,z+.019,"ashwood")
+        for j,x in enumerate(np.linspace(.102-a,a-.102,max(2,int((w-.12)/.087)))):
+            m.lathe([(0,0),(.037,0),(.038,.182),(.036,.202),(.017,.235),
+                     (.014,.291),(0,.291)],(x,d-.366,z+.057),"pine" if (i+j)%3 else "smoke","y",10)
+            m.cyl((x,d-.109,z+.057),.015,.038,"cinnamon" if j%2 else metal,"y",10)
+    m.box(.049-a,d-.018,.168,a-.049,d-.01,end-.068,"glass","glass",split=False)
+    c.pull(m,.027-a,d,(.11+end)/2,(end-.11)*.68,metal,True,.011)
+    if h>2.2:
+        with m.at(0,0,2.05):
+            cabinet(m,w,d,h-2.05,wood,metal,doors=1,upper=True)
+
+
+def steam_tower(m,w=.69,d=.665,h=2.55,wood="oat",metal="gilt"):
+    """Tall housing with a compact steam oven and warming drawer."""
+    cabinet(m,w,d,.811,wood,metal,drawers=2)
+    a = w/2
+    m.box(-a,.002,.811,a,d-.025,1.523,wood)
+    _box(m,.012-a,d-.029,.817,a-.012,d,.988,"graphite")
+    c.pull(m,0,d,.94,w*.67,metal,r=.01)
+    _oven_front(m,w-.024,d,.996,1.399,"graphite",metal)
+    _box(m,.012-a,d-.033,1.407,a-.012,d,1.518,"screen")
+    _controls(m,w,d,1.46,3)
+    with m.at(0,0,1.52):
+        cabinet(m,w,d,h-1.52,wood,metal,upper=True)
+
+
+def panel_dishwasher(m,w=.6,d=.634,h=.867,wood="pine",metal="gilt"):
+    m.box(.018-w/2,.009,.001,w/2-.018,d-.074,.11,"shadow")
+    m.box(-w/2,.008,.1,w/2,d-.023,h,"graphite")
+    with m.at(0,d-.022,.104):
+        shaker(m,w-.006,h-.11,wood,.067)
+    c.pull(m,0,d,h-.042,w*.71,metal,r=.011)
+
+
+def workstation(m,w=1.08,d=.678,z=.867,t=.054,stone="marble",metal="gilt",prep=False):
+    """Counter and undermount bowl over an open base. z is the underside."""
+    from shapely.affinity import translate
+    bw,bd = w-.145,d-.226
+    with m.at(0,.155,z):
+        hole = sink(m,bw,bd,.193 if prep else .236,"inox")
+        for y in (.012,bd-.012):
+            m.box(.038-bw/2,y-.009,-.028,bw/2-.038,y+.009,-.017,"inox")
+        if not prep:
+            with m.at(-bw*.29,.005,-.017):
+                c.slab(m,bw*.29,bd-.01,.026,"smoked")
+            for x in np.linspace(.23*bw,.41*bw,8):
+                m.cyl((x,.006,-.011),.005,bd-.012,"alloy","y",8)
+    with m.at(0,0,z):
+        counter(m,w,d,t,stone,translate(hole,0,.155))
+    with m.at(0,.082,z+t):
+        faucet(m,metal,.338 if prep else .504,.194 if prep else .281)
+        if not prep:
+            m.cyl((0,.281,.262),.022,.063,metal,seg=16,bev=.004)
+            m.cyl((0,.281,.259),.018,.005,"shadow")
+            m.cyl((0,0,.113),.026,.177,metal,seg=16)
+            m.cyl((0,0,.274),.009,.279,metal,"y",10)
+            for i in range(9):
+                m.cyl((0,0,.298+.006*i),.016,.003,"graphite",seg=10)
+
+
+def waterfall_island(m,w=2.57,d=1.04,stone="marble",wood="pine",metal="gilt",seats=4):
+    """Prep station, fluted knee space and stools. Back of stools is at y=-.19."""
+    from shapely.affinity import translate
+    t,z = .074,.856
+    bay = (w-2*t)/3
+    for i in (-1,0,1):
+        with m.at(i*bay,d-.658):
+            cabinet(m,bay-.006,.628,z,wood,metal,drawers=3 if i!=-1 else 0,basin=i==-1)
+    for s in (-1,1):
+        x = s*(w-t)/2
+        _box(m,x-t/2,.002,0,x+t/2,d-.002,z,stone)
+    for x in np.arange(t+.016-w/2,w/2-t,.034):
+        m.box(x-.011,d-.689,.015,x+.011,d-.655,z,wood)
+    with m.at(-bay,d-.495,z):
+        hole = sink(m,.421,.387,.18,"inox")
+    with m.at(0,0,z):
+        counter(m,w,d,t,stone,translate(hole,-bay,d-.495))
+    with m.at(-bay,d-.578,z+t):
+        faucet(m,metal,.341,.205)
+    with m.at(.229*w,.51*d,z+t):
+        c.bowl(m,.165,"smoked")
+    for i in range(seats):
+        with m.at((i-(seats-1)/2)*(w-2*t)/seats,-.19):
+            c.stool(m,"smoked","canvas")
+
+
+def task_strip(F,x,y,rot,w,z=1.51,power=.26):
+    """Recessed linear diffuser. Anchor on the underside at the lens centre."""
+    m = F.m
+    with m.at(x,y,z,rot):
+        m.box(-w/2,-.016,-.013,w/2,.016,0,"inox")
+        m.box(.012-w/2,-.013,-.016,w/2-.012,.013,-.013,"glow")
+        n = max(1,round(w/.54))
+        for i in range(n):
+            pos = m.xf@[((i+.5)/n-.5)*w,0,-.041,1]
+            F.lights.append((*pos[:3],power/n,1.45,.089))

@@ -100,3 +100,20 @@ Import `housekit.catalog_bath`. Pass a unique key for each moving door. `shower`
 | laundry (F) | Compact front-loader with fascia, dial, rim, grip and separately swinging porthole. |
 
 For a custom basin, use the same local offset for the sink and the cutout. See `vanity` for the translation and slab height. Check clearances with the [change checklist](change-checklist.md) after repositioning any hinged fixture.
+
+## Fitted kitchen modules
+
+The additional builders below live in `housekit.catalog_kitchen`. The [ground floor](../projects/templates/house-2storey/floors/lower.py) combines them. Dimensions are in metres. Allow 85 mm beyond the nominal depth for controls and handles. Use one footprint per run, including the stools where fitted.
+
+| Builder | Placement and parameters |
+| --- | --- |
+| pro_range | Floor anchor. Default w 1.2192 (48 inches), d .711. Two glazed ovens, six sealed burners, three cast grids and a griddle. Choose steel and trim separately. |
+| plaster_hood | Underside anchor. Set w, d and h to fill the space up to the ceiling. The metal band follows the curved plaster canopy. |
+| pot_filler | Mount at the water supply on the slab face. The two folded arms extend toward local −X. Set reach and metal. |
+| panel_cold | A .61 m integrated column. Place two with side=1 on the left in local coordinates and side=-1 on the right to pair the pulls. Adjust w, d, h, wood and metal. |
+| glazed_cooler | Wine column with rows of bottles behind glass. Use h=.867 and rows=4 under a counter. Allow w ≥ .42, d ≥ .55. |
+| steam_tower | Compact steam oven, warming drawer and storage. Match d, h, wood and metal to the cold columns. Use h ≥ 2.25 for tall units. |
+| panel_dishwasher | Full-overlay door with a horizontal pull. Match w, d, h, wood and metal to the open-top cabinet beside it. Add a counter above. |
+| workstation | Floor anchor. One slab, undermount bowl, ledges, drain grate, roll-up rack, board and pull-down mixer. Set underside z, thickness t and footprint w by d. Use prep=True for a smaller mixer without board or rack. Place over a cabinet with basin=True. |
+| waterfall_island | Thick stone top with two matching end drops, prep basin, drawers, fluted back and seats stools. Default footprint (-1.285, -.19, 1.285, 1.04). Allow .60 per stool between the .074 end panels. |
+| task_strip (F) | Call with F, x, y, rot and width w under a wall cabinet. Set underside z and total power for the distributed light. |
