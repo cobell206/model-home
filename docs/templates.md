@@ -7,9 +7,59 @@ Both projects are fictional. Both use the [furniture and fixtures catalogue](cat
 | [Two-storey house](../projects/templates/house-2storey/project.toml) | In Today, open the kitchen door from the dining room. Select Proposed to remove the dividing wall and try an island or a wall run. Switch to Upper and choose ocean or terracotta tile in the bath. |
 | [Condo](../projects/templates/condo/project.toml) | Start in Walk, open the glazed door to the balcony and look out at the city. Switch between a sofa and two armchairs. One floor and one state keep both selectors hidden. |
 
+## Two-storey house
+
+| Kitchen | Living room |
+| --- | --- |
+| [![Kitchen](images/house-2storey-kitchen.webp)](images/house-2storey-kitchen.webp) | [![Living room](images/house-2storey-living.webp)](images/house-2storey-living.webp) |
+
+| Primary bath | Driveway and carport |
+| --- | --- |
+| [![Primary bath](images/house-2storey-bath.webp)](images/house-2storey-bath.webp) | [![Driveway and carport](images/house-2storey-front.webp)](images/house-2storey-front.webp) |
+
+**In the viewer**
+
+| 3D overview | Plan |
+| --- | --- |
+| [![3D overview](images/house-2storey-3d.webp)](images/house-2storey-3d.webp) | [![Plan](images/house-2storey-plan.webp)](images/house-2storey-plan.webp) |
+
+[Wall measurement](images/house-2storey-measure.webp) · [On-model picker](images/house-2storey-picker.webp)
+
+[Kitchen in Walk](images/house-2storey-walk-kitchen.webp) · [Living room in Walk](images/house-2storey-walk-living.webp) · [Bath in Walk](images/house-2storey-walk-bath.webp)
+
+| Island | Wall run |
+| --- | --- |
+| [![Island](images/house-2storey-before.webp)](images/house-2storey-before.webp) | [![Wall run](images/house-2storey-after.webp)](images/house-2storey-after.webp) |
+
 The ground floor has a concrete drive and timber carport beside the entry, a stone fireplace and library beside the stair, and a cooking wall with a six-burner range and built-in refrigeration. Walk from the sidewalk onto the porch or around the parked vehicle. Proposed removes the dining partition. Choose the stone island with four stools and a prep sink or a wall counter with a microwave. The two layouts share the room lighting. Upstairs the bath has a freestanding tub, floating double vanity, heated towel rail and an open curbless shower. Try the two tile finishes or open the laundry portholes on the landing. Outside combines both storeys under a standing seam roof.
 
 Look under the entry bench for shoes, then follow the shelves past the reading chair. Both kitchens have a coffee station, cookbooks and drying dishes. In Proposed the board and knife move with the layout choice. The bedroom has a blanket with a turned edge and a sweater on the bench. The study holds a laptop, pens and a noticeboard. Look for folded laundry under the landing window. Walk around the vehicle to a sheltered patio with herbs, a table for two, string lights and a bicycle.
+
+## Condo
+
+| Living room and kitchen | Bedroom |
+| --- | --- |
+| [![Living room and kitchen](images/condo-living.webp)](images/condo-living.webp) | [![Bedroom](images/condo-bedroom.webp)](images/condo-bedroom.webp) |
+
+| Bath | Balcony at dusk |
+| --- | --- |
+| [![Bath](images/condo-bath.webp)](images/condo-bath.webp) | [![Balcony at dusk](images/condo-balcony.webp)](images/condo-balcony.webp) |
+
+**In the viewer**
+
+| 3D overview | Plan |
+| --- | --- |
+| [![3D overview](images/condo-3d.webp)](images/condo-3d.webp) | [![Plan](images/condo-plan.webp)](images/condo-plan.webp) |
+
+[Wall measurement](images/condo-measure.webp) · [On-model picker](images/condo-picker.webp)
+
+[Living room in Walk](images/condo-walk-living.webp) · [Kitchen in Walk](images/condo-walk-kitchen.webp) · [Bedroom in Walk](images/condo-walk-bedroom.webp)
+
+| Sofa | Armchairs |
+| --- | --- |
+| [![Sofa](images/condo-before.webp)](images/condo-before.webp) | [![Armchairs](images/condo-after.webp)](images/condo-after.webp) |
+
+[Watch the seating change and walk through the room](images/condo-tour.mp4) (silent MP4).
 
 The condo combines deep teal, pale veneer, walnut and warm stone. A panelled refrigerator and oven tower end the kitchen run. The induction surface, concealed dishwasher and undermount sink face a two-seat stone waterfall island. Look for the bar cart beside the dining table. The lounge faces a sideboard and abstract print. The bedroom has a fitted wardrobe. Try the inward-opening glass screen of the curbless shower and look for the heated rail opposite the floating vanity. The balcony has a cafe table, chairs, planters and a view of the procedural skyline. The balcony and house porch are walkable.
 
@@ -54,3 +104,30 @@ node tests/browser/interact.mjs projects/templates/house-2storey/build/site proj
 ```
 
 The staged project ID selects the fixture. Append [group names](viewer-sync.md#regression-checks) to target specific checks such as `floors`, `doors`, `walk`, `pick` and `phone`. For a private copy, adapt the coordinates and assertions from `tests/browser/templates.mjs` in private storage.
+
+## Render stills
+
+The [render script](../tools/render.py) builds directly from the Python model. With both Python environments from [setup](setup.md) ready, run these commands from the repository root. Use the render environment’s Python executable for `BLENDER`. No web bake or browser is needed.
+
+```sh
+python -I tools/render.py --project projects/templates/house-2storey --draft kitchen
+python -I tools/render.py --project projects/templates/house-2storey
+python -I tools/render.py --project projects/templates/condo
+```
+
+Supply camera names after the flags to render a subset. By default drafts go to `build/drafts/` at 512 × 320 and full stills go to `build/renders/` at 1600 × 1000 inside the project. Use `--out docs/images` when deliberately replacing this gallery. The script writes high-quality WebP files and prints elapsed seconds per image including compression, excluding shared model preparation. It runs one CPU render at a time with six threads, adaptive sampling up to 96 samples, denoising and AgX. Use `--threads 4 --samples 48` for a smaller budget. Sampling stops after 325 seconds even if the sample target is higher.
+
+Each `[cameras.name]` table in `project.toml` selects a floor and state. Other storeys use the matching state when available and their first state otherwise. Options start at their defaults. Set `eye` and `target` in floor-local XYZ metres, `fov` in horizontal degrees and optional `exposure` in stops. Set `dusk = true` for a twilight sky with the sun off. Daylight uses the project sun and soft fill at the windows. Use `window_fill = false` for an exterior where that fill could light the facade. The stills trace lighting and reflections independently of the interactive viewer. Camera tables stay out of the public manifest. As with other registry edits, the web build checks the entire TOML file for changes.
+
+### Capture the viewer
+
+After packing the templates, set the browser executable as in [setup](setup.md). The [capture script](../tests/browser/showcase.mjs) uses the tour’s test camera controls and real buttons. It answers browser requests from local staged files only. These commands regenerate the viewer images and a silent clip.
+
+```sh
+node tests/browser/showcase.mjs projects/templates/house-2storey/build/site docs/images
+node tests/browser/showcase.mjs projects/templates/condo/build/site docs/images
+node tests/browser/showcase.mjs projects/templates/condo/build/site build/frames movie
+ffmpeg -framerate 20 -i build/frames/%04d.png -an -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart -bitexact -bsf:v 'filter_units=remove_types=6' docs/images/condo-tour.mp4
+```
+
+Use an empty frame directory and a fresh output path to keep previous captures.

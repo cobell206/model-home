@@ -1,10 +1,43 @@
 # Housekit
 
-Model a home in metres, bake its lighting locally and stage a self-contained interactive tour. Start with [setup](docs/setup.md) and [copy a condo or two-storey house](docs/templates.md). The original [demo](projects/demo/project.toml) remains available. Select a floor, compare versions, click a door, switch between 3D, Plan and Walk, or measure two surfaces by picking points. Try removing the kitchen island and changing the loft bath tile.
+Turn a measured floor plan into a furnished home you can walk through in a browser. Model in Python, bake the lighting locally and serve the tour as a static directory.
 
-- [Capture and calibration](docs/capture.md) and [model contract](docs/model-contract.md)
-- [Document a home, prepare a sale or compare a remodel](docs/use-cases.md)
-- [File formats](docs/data-format.md) and [change checklist](docs/change-checklist.md)
-- [Privacy](docs/privacy.md), [asset provenance](docs/asset-provenance.md) and [source synchronization](docs/viewer-sync.md)
+[![Garden house kitchen with a stone island, four stools and brass pendants](docs/images/house-2storey-kitchen.webp)](docs/images/house-2storey-kitchen.webp)
 
-Private projects can live anywhere. Treat their Python files as executable code. Keep the demo fictional. Review [license status](LICENSE-TODO.md) before distributing anything.
+[Set up locally](docs/setup.md) · [Copy a template](docs/templates.md) · [Watch a room change](docs/images/condo-tour.mp4)
+
+## What you can do
+
+- **Document a current home.** Trace the rooms in metres, record openings and ceiling heights, then check distances in Plan or step inside at your own eye level.
+- **Prepare a sale listing.** Start the tour in Walk, open doors and let visitors try a second furniture arrangement. Review the layout and every visible detail before sharing.
+- **Compare a remodel.** Switch between Today and Proposed, then use the markers on the model to try cabinetry, tile or furniture without leaving the room.
+
+See [project setups](docs/use-cases.md) for each workflow.
+
+## Templates
+
+| [Two-storey house](docs/templates.md#two-storey-house) | [Condo](docs/templates.md#condo) |
+| --- | --- |
+| [![House cutaway in the 3D viewer](docs/images/house-2storey-3d.webp)](docs/images/house-2storey-3d.webp) | [![Condo cutaway in the 3D viewer](docs/images/condo-3d.webp)](docs/images/condo-3d.webp) |
+| Open the kitchen to the dining room, compare two layouts and change the bath tile upstairs. | Walk from the kitchen to the balcony and switch the living room from a sofa to two armchairs. |
+
+Both homes are invented. A smaller [loft demo](projects/demo/project.toml) is also included.
+
+## Gallery
+
+The images above the template descriptions are live viewer captures. The kitchen at the top and the room studies below are [path-traced stills](docs/templates.md#render-stills) made from the same models.
+
+| Garden house | Above the city |
+| --- | --- |
+| [![Fireplace, shelving and sofa](docs/images/house-2storey-living.webp)](docs/images/house-2storey-living.webp) | [![Living space and open kitchen](docs/images/condo-living.webp)](docs/images/condo-living.webp) |
+| [![Double vanity and soaking tub](docs/images/house-2storey-bath.webp)](docs/images/house-2storey-bath.webp) | [![Bedroom overlooking the skyline](docs/images/condo-bedroom.webp)](docs/images/condo-bedroom.webp) |
+| [![Driveway and timber carport](docs/images/house-2storey-front.webp)](docs/images/house-2storey-front.webp) | [![Balcony at dusk](docs/images/condo-balcony.webp)](docs/images/condo-balcony.webp) |
+| [Plan](docs/images/house-2storey-plan.webp) · [Walk](docs/images/house-2storey-walk-kitchen.webp) · [Layout picker](docs/images/house-2storey-picker.webp) | [Plan](docs/images/condo-plan.webp) · [Walk](docs/images/condo-walk-living.webp) · [Bath](docs/images/condo-bath.webp) |
+
+## Working on a home
+
+- [Capture and calibration](docs/capture.md) · [Model contract](docs/model-contract.md) · [Furniture catalogue](docs/catalog.md)
+- [File formats](docs/data-format.md) · [Change checklist](docs/change-checklist.md) · [Viewer synchronization](docs/viewer-sync.md)
+- [Privacy](docs/privacy.md) · [Asset provenance](docs/asset-provenance.md) · [License status](LICENSE-TODO.md)
+
+Keep private projects separate, run only trusted project code and review the entire staged site before distributing it.
