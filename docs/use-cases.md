@@ -1,6 +1,6 @@
 # Three project setups
 
-Create a project in a private repository or ignored folder. Give it a neutral ID and replace all demo measurements. Supply project.toml, floors, furniture.json, mats, furniture designs as needed and a private inputs directory. Set top-level settings before the first floor table. Repeat the table per storey.
+Start with a [template](templates.md) in a private repository or ignored folder. Give it a neutral ID and replace all demo measurements. Supply project.toml, floors, furniture.json, mats, furniture designs as needed and a private inputs directory. Set top-level settings before the first floor table. Repeat the table per storey.
 
 ## Current home
 
@@ -24,7 +24,7 @@ This example works with the [studio factory](model-contract.md) saved as `floors
 
 ## Sale
 
-Start with the single-state pattern above, set `mode = "walk"` and `figures = false`, and omit scan settings. Choose a clear initial eye position and yaw for each floor. Keep one curated furniture arrangement without option groups. The state switcher disappears automatically. Check every navigable room, window and opening. For final lighting, raise density and samples only after verifying a draft and budgeting the cost. Review the layout for disclosure risks.
+Start with the single-state pattern above, set `mode = "walk"` and `figures = false`, and omit scan settings. Choose a clear initial eye position and yaw for each floor. Keep one curated arrangement for a fixed tour, or offer staging choices as in the condo template. The state switcher disappears automatically. Check every navigable room, window and opening. For final lighting, raise density and samples only after verifying a draft and budgeting the cost. Review the layout for disclosure risks.
 
 For a second browser fixture, use the exact Studio example with the sale settings above. Keep its title, state and eye height. After packing, run `node tests/browser/interact.mjs "$PROJECT/build/site" "$PROJECT/build/shots" sale` with the project and browser paths set in the shell. This checks single-state Walk startup, hidden controls and raw loading without browser decompression.
 

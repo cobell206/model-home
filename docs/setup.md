@@ -42,6 +42,6 @@ export CHROME="/absolute/path/to/browser"
 node tests/browser/interact.mjs projects/demo/build/site projects/demo/build/shots
 ```
 
-The runner serves its own loopback port and rejects external requests. Append group names for targeted checks, e.g. `floors options finishes`. It targets the demo. Adapt expected coordinates and assertions for an owner's project. Open the resulting PNGs. Run one bake or browser suite at a time.
+The runner serves its own loopback port and rejects external requests. Append group names for targeted checks, e.g. `floors options finishes`. The demo and [both templates](templates.md) have dedicated checks. Adapt expected coordinates and assertions for an owner's project. Open the resulting PNGs. Run one bake or browser suite at a time.
 
 If imports fail, check the activated environment and reinstall the editable package after moving the checkout. A missing runtime module during pack usually means the command ran outside the checkout or the pinned JS dependencies are missing. Use a normal local session if the renderer cannot initialize in a restricted process. The optional bundled CPU denoiser is detected relative to the render wheel. Without it the atlas uses per-chart filtering.

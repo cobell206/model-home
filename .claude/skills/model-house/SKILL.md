@@ -15,6 +15,17 @@ Work in small pieces. Start with one measured room, one opening and a walkable v
 4. Confirm the model and render interpreters are separate. Read docs/setup.md and docs/data-format.md. Keep machine paths in .env. Use Python 3.11 and the separate render environment. Check the capture decoder only for video tasks, and the browser and local modules only for viewer tasks. Respect offline, battery and concurrency limits.
 5. Use the demo to learn unfamiliar conventions. Never use another household's geometry, choices, people or private files as starter data.
 
+## Start a new project
+
+For a new model, read docs/templates.md. Choose the one-level condo for a listing or the two-storey house for version comparisons. From the kit root run one command with a fresh private destination.
+
+```sh
+python -I -m housekit new --from templates/condo projects/my-flat
+python -I -m housekit new --from templates/house-2storey projects/my-house
+```
+
+Set PROJECT to the copy. Keep its generated ID and empty inputs directory. Work only in the copy. Replace the title, floor registry, measurements, openings and initial eye first. Reconcile the options and footprints when changing the plan. Remove fictional details unsupported by the evidence. For one level and one state, verify both selectors stay hidden. For a remodel, verify each choice in its active state.
+
 ## Collect and reconcile evidence
 
 - Inventory drawings by floor, revision, current or proposed state, units, scale and crop. Use a labeled dimension for calibration and an independent dimension for validation. Record uncertain wall thicknesses privately.
@@ -94,7 +105,7 @@ python -I -m housekit serve --project "$PROJECT"
 
 Build validates the registry and geometry. Bake creates the textures, sky, raw state data, atlases and shade grids. All declared states are lit serially. Pack creates a fresh build/site with raw and PKB1 state data. Run pack and test after every bake. Viewer-only edits need pack and test. Runtime picks need only interaction checks. Read docs/change-checklist.md for details.
 
-For the fictional demo, use the grouped browser runner with CHROME set in the shell. For another project replace the synthetic coordinates and expected controls in a private test fixture.
+For the original templates use the browser commands in docs/templates.md. For the fictional demo, use the grouped browser runner with CHROME set in the shell. For another project replace the synthetic coordinates and expected controls in a private test fixture.
 
 ```sh
 python -I -m unittest discover -s tests -v

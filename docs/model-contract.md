@@ -23,6 +23,8 @@ Call `F.leaf(opening, "lo", 1, 0)` after creating the floor for a closed door hi
 
 A stair needs tread geometry, blocked walking area, ceiling cut and corresponding upper floor `holes` polygon. See the demo. The viewer selects one floor at a time. `F.walk()` returns exterior rings with any interior exclusions after a 17 cm inset. `F.obst` holds blocked polygons. Check `F.eye = [x,y,yaw]` against furniture and moving leaves.
 
+For an open porch or balcony, append a plan polygon to `F.exterior_walk`. Model the deck separately and connect it to a floor-height opening. Keep the polygon inside the rails. The [templates](templates.md) demonstrate both cases.
+
 ## Geometry and materials
 
 `F.m.box(x0,y0,z0,x1,y1,z1,mat,skip="")` accepts omitted faces f, b, l, r, t, d (−Y, +Y, −X, +X, top, bottom). `quad(O,U,V,w,h,mat)` and `face(poly,O,U,V,mat)` use perpendicular unit vectors with outward normal U × V. Texture UVs are metres. Align tile origins with `uv0`. Use `prism`, `lathe`, `tube`, `cyl`, `loft`, `sdf` or `mesh` for shaped objects. Use `with m.at(x,y,z,rot)` to compose placements. Separate overlapping faces by at least a millimetre. Large planar charts receive baked lightmaps. Subdivide long thin parts for vertex lighting.

@@ -1,6 +1,6 @@
 # Housekit
 
-Model a home in metres, bake its lighting locally and stage a self-contained interactive tour. Start with [setup](docs/setup.md) and the invented two-storey [demo](projects/demo/project.toml). Select a floor, compare versions, click a door, switch between 3D, Plan and Walk, or measure two surfaces by picking points. Try removing the kitchen island and changing the loft bath tile.
+Model a home in metres, bake its lighting locally and stage a self-contained interactive tour. Start with [setup](docs/setup.md) and [copy a condo or two-storey house](docs/templates.md). The original [demo](projects/demo/project.toml) remains available. Select a floor, compare versions, click a door, switch between 3D, Plan and Walk, or measure two surfaces by picking points. Try removing the kitchen island and changing the loft bath tile.
 
 - [Capture and calibration](docs/capture.md) and [model contract](docs/model-contract.md)
 - [Document a home, prepare a sale or compare a remodel](docs/use-cases.md)
