@@ -1,0 +1,17 @@
+id = "sky_flat"
+title = "Above the city"
+sun = [0.46, 0.68, 0.76]
+eyes = [1.55]
+figures = false
+mode = "walk"
+
+[bake]
+density = 13
+samples = 10
+atlas = 512
+
+[[floors]]
+id = "main"
+label = "Main"
+elevation = 0
+states = { current = "Today" }

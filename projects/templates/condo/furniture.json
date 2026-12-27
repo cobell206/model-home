@@ -1,0 +1,17 @@
+{
+  "options": [
+    {"id":"staging", "floor":"main", "states":["current"],
+     "label":"Living room", "default":"lounge",
+     "choices":[{"id":"lounge","label":"Sofa"},{"id":"pair","label":"Armchairs"}]}
+  ],
+  "main": [
+    {"id":"sofa","draw":"sofa","x":8.43,"y":4.55,"rot":90,
+     "option":{"group":"staging","choice":"lounge"}},
+    {"id":"near","draw":"chair","x":8.26,"y":3.65,"rot":68,
+     "option":{"group":"staging","choice":"pair"}},
+    {"id":"far","draw":"chair","x":8.26,"y":5.45,"rot":112,
+     "option":{"group":"staging","choice":"pair"}},
+    {"id":"rug","x":6.57,"y":3.12,"rot":0},
+    {"id":"table","x":6.47,"y":4.13,"rot":0}
+  ]
+}
