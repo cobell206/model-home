@@ -6,7 +6,7 @@ from .geom import Z, rrect, dshape, top
 from . import catalog_furniture as c
 
 
-def _rounded_front(m, bounds, y0, y1, radius, mat, bevel=.003):
+def _rounded_front(m, bounds, y0, y1, radius, mat, bevel=.003, opening=None):
     """Enamel pressing with a small rolled edge around its front face."""
     x0, z0, x1, z1 = bounds
     rings = []
@@ -19,7 +19,7 @@ def _rounded_front(m, bounds, y0, y1, radius, mat, bevel=.003):
     m.loft(rings, mat, crease=44, cap0=False, cap1=False)
     m.face(Polygon(rings[0][:, (0, 2)]), (0, y0, 0), (1, 0, 0), Z, mat)
     front = rings[-1][:, (0, 2)]*[-1, 1]
-    m.face(Polygon(front), (0, y1, 0), (-1, 0, 0), Z, mat)
+    m.face(Polygon(front, holes=opening), (0, y1, 0), (-1, 0, 0), Z, mat)
 
 
 def _control_panel(m, z0, w, d, h, dryer, series):
@@ -70,28 +70,40 @@ def _machine(m, z0, w, d, h, dryer, body, series, doors=None):
     older = series == 'older'
     panel_y = d-(.025 if compact else .040)
     base, top = z0+.010, z0+h-.005
-    _rounded_front(m, (-w/2, base, w/2, top), .003, panel_y, .018, body, .009)
+    r = w*(.414 if compact else .423 if not older else .395)
+    center_z = z0+h*(.487 if compact else .521 if not older else .495)
+    hole = [(.75*r*cos(a), center_z+.75*r*sin(a)) for a in np.arange(64)*pi/32]
+    _rounded_front(m, (-w/2, base, w/2, top), .003, panel_y, .018, body, .009, [hole])
     m.box(-w/2+.035, .044, z0, w/2-.035, panel_y-.025, base+.001,
           'shadow', skip='t')
     if not (compact or older):
         # The recessed field below the controls follows the capsule form in the elevation.
         _rounded_front(m, (-w*.449, z0+h*.135, w*.449, z0+h*.881),
-                       panel_y-.007, panel_y+.006, .112, body, .004)
+                       panel_y-.007, panel_y+.006, .112, body, .004, [hole])
 
-    radius = w*(.414 if compact else .423 if not older else .395)
-    center_z = z0+h*(.487 if compact else .521 if not older else .495)
     c = (0, panel_y, center_z)
-    r = radius
+    # Lip, compressed rubber bellows and recessed stainless drum.
     m.lathe([(r-.003, -.001), (r+.001, .002), (r+.001, .010), (r-.001, .014),
-             (r-.007, .015)], c, 'shadow', 'y', 64)
+             (r-.007, .015),(.76*r,.01),(.71*r,.012),(.675*r,0),(.69*r,-.018),
+             (.67*r,-.032),(.7*r,-.047),(.74*r,-.06)], c, 'shadow', 'y', 64)
+    depth = d*.54
+    m.lathe([(.737*r,-.055),(.805*r,-.081),(.85*r,-.117),(.85*r,-depth+.022),
+             (.75*r,-depth),(.37*r,-depth),(.32*r,-depth+.024),(0,-depth+.024)],
+            c, "inox", "y", 48)
+    for i in range(3):
+        a = i*pi*2/3
+        x, z = .829*r*cos(a), center_z+.829*r*sin(a)
+        m.cyl((x,panel_y-depth+.038,z),.022,depth-.171,"alloy","y",10,bev=.006)
     rim = 'inox' if older else 'graphite'
     nf, nm = len(m.faces), len(m.meshes)
     m.lathe([(r-.002, .011), (r-.002, .020), (r-.008, .030),
              (r-.017, .035), (r-.028, .036), (r-.040, .032),
-             (r-.049, .024)], c, rim, 'y', 64, crease=46)
+             (r-.049, .024), (r-.049,.016), (r-.042,.013), (r-.012,.012),
+             (r-.002,.011)], c, rim, 'y', 64, crease=46)
     # Smoked, slightly domed glazing, with a darker shoulder against the molded rim.
     glass_depth = .029 if older else .037
-    m.lathe([(r-.050, .023), (r-.055, glass_depth-.004), (r*.70, glass_depth+.004),
+    m.lathe([(0,.016), (r*.55,.015), (r*.68,.012), (r-.048,.016),
+             (r-.048, .023), (r-.055, glass_depth-.004), (r*.70, glass_depth+.004),
              (r*.43, glass_depth+.008), (r*.19, glass_depth+.010), (0, glass_depth+.0105)],
             c, 'smoke', 'y', 72, crease=52)
     # A low arc on the latch side catches light like the inset handgrip.
@@ -202,8 +214,6 @@ def laundry(F,key,x,y,rot,z=0,w=.64,d=.686,h=.87,dryer=False,body="china"):
     doors = []
     with F.m.at(x,y,z,rot):
         _machine(F.m,0,w,d,h,dryer,body,"compact",doors)
-        F.m.cyl((0,d-.024,h*.487),w*.35,.009,"shadow","y",seg=36)
-        F.m.cyl((0,d-.015,h*.487),w*.289,.003,"inox","y",seg=36)
     F.glass_door(key,**doors[0],most=112)
     if z<.5:
         F.block(x,y,rot,-w/2,0,w/2,d)
