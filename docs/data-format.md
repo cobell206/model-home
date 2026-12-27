@@ -6,7 +6,7 @@ Use [the demo registry](../projects/demo/project.toml) as a complete example. Ke
 
 | Input | Meaning |
 | --- | --- |
-| `project.toml` | Required project id, display title, sun vector toward the light in plan space and ordered floors. Optional units m or ft, mode 3d, plan or walk, eyes in metres and figures flag. |
+| `project.toml` | Required project id, display title, sun vector toward the light in plan space and ordered floors. Optional units metric or imperial, mode 3d, plan or walk, eyes in metres and figures flag. |
 | `[bake]` | Density in texels per metre, positive samples and maximum atlas side in pixels, a multiple of 16 between 128 and 4096. |
 | `[[floors]]` | Each table carries id, public label, elevation in metres and an ordered states map of id to public label. First floor and first state start the tour. |
 | `floors/<id>.py` | Trusted function build(state) returning a new floor. See the [model contract](model-contract.md). |
@@ -25,9 +25,9 @@ Set the top-level fields before any TOML tables. The floor order and the state o
 | --- | --- |
 | `title`, `sun` | Required. The title appears in the browser tab. Supply the direction toward the sun as a three-component vector above the horizon. The bake and runtime use the same normalized vector. |
 | `solar_time` | Optional decimal hour from 0 up to 24, excluding 24. Labels the light beams control with the time of the bake. Changing this label alone leaves the sun direction unchanged. |
-| `mode`, `units`, `eyes` | Defaults are `"3d"`, `"m"` and `[1.6]`. The first eye height in metres sets the initial Walk height unless overridden. |
+| `mode`, `units`, `eyes` | Defaults are `"3d"`, `"metric"` and `[1.6]`. Set `units = "imperial"` for feet and inches in Walk and measurements. Legacy `"m"` and `"ft"` are accepted. |
 | `figures`, `figure_heights` | Off by default. When enabled, the default mannequins stand 70 and 64 inches tall. Supply a list of whole inches to change their number and sizes. |
-| `[height]` | `min` and `max` default to 54 and 78 inches, expanded to include `default`. Default standing height is the nearest inch to the first eye height plus 11.5 cm. Use whole inches from 12 to 108. |
+| `[height]` | `min` and `max` default to 54 and 78 inches, expanded to include `default`. Imperial starts at 72 inches (6′0″), with one-inch steps and labels every six inches from 4′6″ to 6′6″. Metric derives the default from the first eye height plus 11.5 cm, rounded to an inch, with 1 cm steps and labels every 10 cm. The packed height values are whole inches or centimetres respectively. The viewer remembers each unit system separately. In TOML use whole inches from 12 to 108 for either system. |
 | `[outside]` | `enabled` defaults to true when the palette has the lawn material. The default `lawn` material ID is `"grass"`, the default `label` is `"Outside"` and `floor` defaults to the floor with the lowest elevation. |
 | `outside.bounds`, `outside.grade` | Optional framing rectangle `[xmin,ymin,xmax,ymax]` in plan metres. Defaults to the base geometry's bounds. Sky ground level defaults to zero relative to the outside floor. Model the actual yard surface and its extent in that floor. |
 | `outside.eye`, `outside.trees` | Optional `[x,y,yaw]` on the walk mask. The viewer otherwise looks for a walkable porch and falls back to the floor start. Each tree entry `[x,y,radius]` shades and thins the lawn. Defaults to an empty list. Model tree geometry separately. |

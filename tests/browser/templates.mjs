@@ -91,6 +91,15 @@ export function templateGroups(manifest,{out,asked,read}) {
     async walk(p) {
       await goto(p,item?.s || start); await mode(p,'walk');
       assert.equal(await p.$eval('#eyes',e=>Number(e.ariaValueNow)),height.default);
+      const imperial = manifest.units === 'imperial', step = imperial ? 6 : 10;
+      const label = h => imperial ? Math.floor(h/12)+'′'+h%12+'″' : (h/100).toFixed(2)+' m';
+      const expected = [];
+      for (let h=height.min; h<=height.max; h++) if (h%step===0) expected.push(label(h));
+      assert.deepEqual(await p.$$eval('#eyes .height-stop',marks=>marks.map(e=>{
+        const r=e.getBoundingClientRect(), box=e.closest('#eyes').getBoundingClientRect();
+        return r.width && r.right<=box.right && getComputedStyle(e).color!=='rgba(0, 0, 0, 0)' && e.textContent;
+      })),expected);
+      assert.equal(await p.$eval('#height-value',e=>e.textContent),label(height.default));
       assert(await p.evaluate(()=>TEST.canStand(TEST.eye.x,TEST.eye.y)));
       await shot(p,'walk');
       const xy=await p.evaluate(()=>[TEST.eye.x,TEST.eye.y]);
@@ -102,7 +111,7 @@ export function templateGroups(manifest,{out,asked,read}) {
       for (const [key,n] of [['Home',height.min],['ArrowUp',height.min+1],['End',height.max]]) {
         await p.keyboard.press(key); await settle(p);
         assert.equal(await p.$eval('#eyes',e=>Number(e.ariaValueNow)),n);
-        assert(await p.evaluate(n=>Math.abs(TEST.cam.position.y-TEST.eye.z-n*.0254+.115)<.001,n));
+        assert(await p.evaluate(n=>Math.abs(TEST.cam.position.y-TEST.eye.z-n+.115)<.001,n*(imperial ? .0254 : .01)));
       }
       await p.reload(); await settle(p);
       assert.equal(await p.evaluate(()=>TEST.S.height),height.max);

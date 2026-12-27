@@ -17,7 +17,8 @@ const config = await fetch('data/manifest.json').then(r => {
 }).catch(e => { fail('Could not load project settings.'); throw e; });
 if (config.schema !== 1) { fail('Unsupported project format.'); throw Error('Unsupported manifest'); }
 document.title = config.title;
-const format = m => config.units === 'ft' ? feet(m) : m.toFixed(2) + ' m';
+const imperial = config.units === 'imperial';
+const format = m => imperial ? feet(m) : m.toFixed(2) + ' m';
 const prefix = 'housekit.' + config.schema + '.' + config.id;
 const floors = new Map(config.floors.map(f => [f.id, f])), initial = config.floors[0];
 const site = config.outside, OUT = '@outside', SCAN = '@scan';
@@ -934,33 +935,35 @@ function stepProbe() {                               // one room per frame, once
   finally { gl.setRenderTarget(null); keep.reverse().forEach(([o, v]) => o.visible = v); U.capture.value = 0; U.envKind.value = st.own.envKind.value = 1; U.atlas.value = PR.atlas.texture; redraw(); }
 }
 
-// Walk height in inches. Only a matching figure steps out of the scene and into the mirror.
+// Walk height in whole inches or centimetres. Only a matching figure steps out of the scene and into the mirror.
 const slider = $('eyes'), track = $('height-track'), heightStops = new Map();
 const {min: minHeight, max: maxHeight, default: startHeight} = config.height, heightRange = maxHeight - minHeight;
+const heightStep = imperial ? .0254 : .01, labelStep = imperial ? 6 : 10;
+const heightKey = prefix + (imperial ? '.walkHeightIn' : '.walkHeightCm');
 slider.ariaValueMin = minHeight; slider.ariaValueMax = maxHeight;
 track.style.setProperty('--steps',heightRange);
 const heightPosition = h => (h - minHeight) / heightRange * 100 + '%';
 function initHeight() {
-  for (const p of Object.values(people)) heightStops.set(Math.round(p.h / .0254), p);
-  for (let h = minHeight; h <= maxHeight; h += Math.ceil(heightRange/4)) {
-    const mark = make('span', 'height-stop', format(h * .0254)); mark.style.bottom = heightPosition(h); mark.dataset.height = h; track.append(mark);
+  for (const p of Object.values(people)) heightStops.set(Math.round(p.h / heightStep), p);
+  for (let h = Math.ceil(minHeight / labelStep) * labelStep; h <= maxHeight; h += labelStep) {
+    const mark = make('span', 'height-stop', format(h * heightStep)); mark.style.bottom = heightPosition(h); mark.dataset.height = h; track.append(mark);
   }
   let saved;
-  try { saved = Number(localStorage.getItem(prefix+'.walkHeightIn')); } catch { /* storage may be off */ }
+  try { saved = Number(localStorage.getItem(heightKey)); } catch { /* storage may be off */ }
   setHeight(saved >= minHeight && saved <= maxHeight ? saved : startHeight);
 }
-function setHeight(inches) {
-  const h = clamp(Math.round(inches), minHeight, maxHeight);   // whole inches
+function setHeight(value) {
+  const h = clamp(Math.round(value), minHeight, maxHeight);
   if (S.height === h) return;
   const previous = S.height;
   S.height = h; track.style.setProperty('--level', heightPosition(h));
-  $('height-value').textContent = format(h * .0254);
+  $('height-value').textContent = format(h * heightStep);
   slider.ariaValueNow = String(h);
-  slider.ariaValueText = config.units === "m" ? format(h * .0254) : `${Math.floor(h / 12)} feet ${h % 12} ${h % 12 === 1 ? 'inch' : 'inches'}`;
+  slider.ariaValueText = !imperial ? format(h * heightStep) : `${Math.floor(h / 12)} feet ${h % 12} ${h % 12 === 1 ? 'inch' : 'inches'}`;
   if (previous == null) return;
   if (heightStops.has(previous) || heightStops.has(h)) placePeople();
   redraw();
-  try { localStorage.setItem(prefix+'.walkHeightIn', h); } catch { /* storage may be off */ }
+  try { localStorage.setItem(heightKey, h); } catch { /* storage may be off */ }
 }
 let heightDrag = null;
 function dragHeight(e) {
@@ -1035,7 +1038,7 @@ function groundAt(x, y) {                            // standing height outside;
 }
 function ceilingAt(x, y) { const c = cur?.meta.cf; if (!c) return 0; const i = Math.round((x - c.x0) / c.d), j = Math.round((y - c.y0) / c.d); return i < 0 || j < 0 || i >= c.nx || j >= c.ny ? 0 : c.z[j * c.nx + i] / 100; }
 function eyeHeight() {                               // you duck where the ceiling is lower than you are
-  const full = eye.z + S.height * .0254 - .115, top = ceilingAt(eye.x, eye.y); if (!top) return full; let sum = 0, n = 0;
+  const full = eye.z + S.height * heightStep - .115, top = ceilingAt(eye.x, eye.y); if (!top) return full; let sum = 0, n = 0;
   for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const q = ceilingAt(eye.x + a * .1, eye.y + b * .1); if (q) { sum += q; n++; } }
   return Math.min(full, sum / n - .09, top - .07);
 }

@@ -32,10 +32,16 @@ def viewer_settings(cfg, levels, materials):
     if type(figures) is not bool or not sizes or not all(type(n) is int and 12 <= n <= 108 for n in sizes):
         raise ValueError("Expected figures flag and standing heights in inches")
     height = cfg.get("height", {})
-    start = height.get("default", round((eyes[0]+.115)/.0254))
+    units = cfg.get("units", "metric")
+    units = {"m": "metric", "ft": "imperial"}.get(units, units)
+    if units not in ("metric", "imperial"):
+        raise ValueError("Expected metric or imperial units")
+    start = height.get("default", 72 if units == "imperial" else round((eyes[0]+.115)/.0254))
     lo, hi = height.get("min", min(54,start)), height.get("max", max(78,start))
     if not all(type(n) is int for n in (start,lo,hi)) or not 12 <= lo <= start <= hi <= 108 or lo == hi:
         raise ValueError("Invalid standing height range in inches")
+    if units == "metric":
+        lo, hi, start = (round(n * 2.54) for n in (lo, hi, start))
     hour = cfg.get("solar_time")
     if hour is not None and not 0 <= hour < 24:
         raise ValueError("Expected solar time in hours")
@@ -63,7 +69,7 @@ def viewer_settings(cfg, levels, materials):
                    floor=base, bounds=bounds, eye=eye, trees=trees, grade=yard.get("grade", 0))
     if type(outside["enabled"]) is not bool or not np.isfinite(outside["grade"]):
         raise ValueError("Invalid outside settings")
-    return dict(eyes=eyes, figures=figures, figureHeights=sizes if figures else [],
+    return dict(units=units, eyes=eyes, figures=figures, figureHeights=sizes if figures else [],
                 height=dict(min=lo,max=hi,default=start), solarTime=hour, outside=outside, surfaces=roles)
 
 
@@ -126,10 +132,10 @@ class Project:
                         raise ValueError(f"Invalid placement option for {placement['id']}")
         self.manifest = dict(schema=1, id=identifier(cfg["id"]), title=cfg["title"],
                              floors=levels, sun=self.sun.tolist(),
-                             units=cfg.get("units", "m"), mode=cfg.get("mode", "3d"),
+                             mode=cfg.get("mode", "3d"),
                              **viewer_settings(cfg, levels, self.materials))
-        if self.manifest["mode"] not in ("3d", "plan", "walk") or self.manifest["units"] not in ("m","ft"):
-            raise ValueError("Invalid default view or units")
+        if self.manifest["mode"] not in ("3d", "plan", "walk"):
+            raise ValueError("Invalid default view")
 
     def model(self, uid, picks=None, *, export=False):
         floor, state, make = self.states[uid]

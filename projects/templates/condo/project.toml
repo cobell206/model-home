@@ -4,6 +4,7 @@ sun = [0.46, 0.68, 0.76]
 eyes = [1.55]
 figures = false
 mode = "walk"
+units = "imperial"
 
 [bake]
 density = 24

@@ -1,6 +1,6 @@
 id = "garden_house"
 title = "Garden house"
-units = "m"
+units = "imperial"
 sun = [0.48, -0.62, 0.72]
 eyes = [1.62, 1.38]
 figures = true
