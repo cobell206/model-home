@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "housekit"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy==2.4.6", "scipy==1.17.1", "shapely==2.2.0",
+  "trimesh==5.2.6", "mapbox_earcut==2.1.0", "fast_simplification==0.2.0",
+  "scikit-image==0.26.0", "pillow==13.0.0", "open3d==0.20.0"
+]
+
+[tool.setuptools]
+packages = ["housekit", "housekit.viewer"]
+package-dir = {housekit = "engine/housekit", "housekit.viewer" = "viewer"}
+
+[tool.setuptools.package-data]
+"housekit.viewer" = ["*.html", "*.css", "*.js"]
