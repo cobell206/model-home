@@ -40,7 +40,7 @@ MATERIALS = {
 }
 
 # Blocked floor area (mirrors excluded), for Floor footprints.
-FOOT = {"offroader": (-1.0, -2.53, 1.0, 2.28)}
+FOOT = {"offroader": (-1.0, -2.54, 1.0, 2.35)}
 ITEMS = {"offroader": ("offroader", {})}
 
 
