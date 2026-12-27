@@ -3,6 +3,7 @@ from contextlib import nullcontext
 from math import hypot
 from shapely.geometry import box, Polygon
 from housekit import Floor, Room, Opening, finish
+from housekit import catalog_living as life
 from housekit import catalog_bath as b, catalog_furniture as c, catalog_kitchen as k
 
 
@@ -60,13 +61,20 @@ def bedroom(F):
     for i in range(50):
         y = .268+i*.061
         F.m.box(9.381,y,.124,9.398,y+.036,2.502,"smoked")
-    F.put(c.bed,9.382,1.773,90,1.748,2.182,"smoked","linen","rust","ink",
+    F.put(c.bed,9.382,1.773,90,1.748,2.182,"smoked","linen","rust","ink",braid="wool",
           foot=(-.934,0,.934,2.2))
-    F.put(c.rug,7.546,.481,0,2.787,2.557,"wool","ink")
+    F.put(c.rug,7.546,.481,0,2.787,2.38,"wool","ink")
     for y in (.55,2.982):
         F.put(c.nightstand,9.362,y,90,.518,"smoked",foot=(-.26,0,.26,.426))
-        F.put(c.lamp,9.116,y,0,.501,"ink","wool",z=.54)
-        F.lights.append((9.116,y,.929,.158,.4,.084))
+        F.put(c.lamp,9.195,y-.093,0,.501,"ink","wool",z=.54)
+        F.lights.append((9.195,y-.093,.929,.158,.4,.084))
+        F.put(c.books,9.042,y+.134,90,1,False,z=.54)
+        F.put(life.tumbler,9.037,y-.169,0,z=.54)
+    F.put(c.bench,7.041,1.771,90,1.271,.421,"smoked","wool",
+          foot=(-.636,0,.636,.421),z=.012)
+    F.put(life.folded,6.83,1.579,84,.381,.252,"ink",True,z=.483)
+    F.put(life.basket,7.907,3.094,0,.548,foot=(-.26,-.19,.26,.19))
+    F.put(life.garment,5.826,3.347,180,1.223,"wool",True,z=1.76)
     for y in (.827,2.713):
         F.m.box(9.319,y,.122,9.399,y+.027,2.533,"ashwood")
     F.put(c.art,9.379,1.773,90,1.432,.79,"rust","pine",z=1.415)
@@ -75,7 +83,7 @@ def bedroom(F):
     F.put(b.mirror,3.897,3.342,180,1.075,.857,z=1.023)
     F.put(c.books,3.612,3.108,11,3,False,z=.815)
     F.put(c.plant,4.431,3.106,0,.514,"ink",z=.815)
-    F.put(c.plant,3.984,.571,0,1.249,foot=(-.201,-.201,.201,.201))
+    F.put(c.plant,4.211,.734,0,1.249,foot=(-.201,-.201,.201,.201))
     F.put(c.crown,6.06,3.35,180,6.68,2.62)
     F.put(c.crown,6.06,.2,0,6.68,2.62)
     for x,phase in ((6.437,4.7),(7.269,7.5)):
@@ -175,6 +183,11 @@ def bathroom(F,state):
             m.cyl((x,.16,1.014),.016,.034,"brass")
             m.cyl((x-.043,.16,1.048),.005,.057,"brass","x",10)
     F.block(0,0,0,5.687,5.591,7.563,6.17)
+    F.put(life.toothbrushes,6.549,5.848,0,"linen",z=.88)
+    F.put(life.bottle,6.707,5.856,0,.165,"pine","brass",True,z=.88)
+    F.put(life.candle,5.815,5.834,0,z=.88)
+    F.put(life.vase,8.842,6.195,0,.321,"oat",z=1.154)
+    F.put(life.garment,7.516,3.491,0,1.259,"linen",True,z=1.783)
     k.task_strip(F,6.625,5.786,180,1.764,.17,.083)
     for x in (6.16,7.09):
         F.put(b.mirror,x,6.17,180,.684,1.09,z=1.048)
@@ -207,6 +220,9 @@ def office(F):
     F.put(c.chair,3.559,5.094,0,fabric="rust",foot=(-.24,0,.24,.513))
     F.put(c.lamp,4.163,5.963,0,.376,"brass",z=.771)
     F.put(c.plant,3.044,5.954,0,.412,z=.771)
+    F.put(c.books,3.253,5.756,8,2,False,z=.771)
+    F.put(life.pen_cup,3.947,5.819,0,z=.771)
+    F.put(life.pinboard,2.722,5.348,-90,z=1.149)
     for j in range(3):
         with F.m.at(4.473,4.618,1.064+j*.404,90):
             c.slab(F.m,1.469,.246,.037,"ashwood")
@@ -230,6 +246,10 @@ def utility(F):
             F.m.box(x,.003,0,x+.024,.751,2.412,"ashwood")
         with F.m.at(0,0,1.772):
             k.cabinet(F.m,.707,.698,.641,"sage",upper=True,crown=True)
+    F.put(life.basket,.618,5.892,0,.316,"ashwood","indigo",True,
+          foot=(-.26,-.19,.26,.19))
+    F.put(life.detergent,1.096,5.951,172,foot=(-.095,-.07,.14,.07))
+    F.put(life.airer,.203,5.403,-90,z=1.563)
     F.put(c.art,2.57,2.803,90,.817,1.052,"celadon","pine",z=1.086)
     F.put(c.rug,1.934,1.997,0,.948,2.289,"wool","rust")
 

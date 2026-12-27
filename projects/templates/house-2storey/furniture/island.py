@@ -1,9 +1,11 @@
 """An island and a window-height appliance counter."""
-from housekit import catalog_kitchen as k, catalog_furniture as c
+from housekit import catalog_kitchen as k, catalog_furniture as c, catalog_living as life
 
 
 def island(m):
-    k.waterfall_island(m,stone="stone",wood="ink",metal="brass")
+    k.waterfall_island(m,stone="stone",wood="ink",metal="brass",stagger=.136)
+    with m.at(.029,.432,.93,-12):
+        life.cutting_board(m)
 
 
 def run(m):
@@ -21,4 +23,4 @@ def run(m):
 
 
 ITEMS = {"island": ("island", {}), "run": ("run", {})}
-FOOT = {"island": (-1.285,-.19,1.285,1.04), "run": (-1.052,0,1.052,.648)}
+FOOT = {"island": (-1.285,-.36,1.285,1.04), "run": (-1.052,0,1.052,.648)}
