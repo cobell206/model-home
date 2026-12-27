@@ -1,13 +1,26 @@
+"""An island and a window-height appliance counter."""
+from housekit import catalog_kitchen as k, catalog_furniture as c
+
+
 def island(m):
-    m.box(-.68, .05, 0, .68, .69, .10, "ink")
-    m.box(-.72, .015, .10, .72, .73, .875, "sage")
-    for x in (-.70, -.23, .24):
-        m.box(x, .731, .125, x+.46, .75, .85, "ink")
-        m.box(x+.16, .75, .77, x+.30, .78, .785, "brass")
-    m.box(-.75, 0, .875, .75, .80, .92, "stone")
-    m.lathe([(.035,0),(.07,.07),(.025,.16),(.025,.19),(.018,.19)],
-            (.38,.34,.92), "clay")
+    k.island(m,1.704,.866,"ink","brass","stone")
+    with m.at(-.433,.334,.923,8):
+        c.slab(m,.385,.257,.023,"smoked",.041)
 
 
-ITEMS = {"island": ("island", {})}
-FOOT = {"island": (-.75, 0, .75, .8)}
+def run(m):
+    for side in (-1,1):
+        with m.at(.521*side,0):
+            k.cabinet(m,1.037,.608,.877,"ink","brass",drawers=3 if side<0 else 0)
+    with m.at(0,.001,.877):
+        k.counter(m,2.105,.648,.036,"stone")
+    with m.at(-.702,.104,.913):
+        k.toaster(m)
+    with m.at(.029,.038,.913):
+        k.microwave(m)
+    with m.at(.689,.27,.913):
+        c.plant(m,.472)
+
+
+ITEMS = {"island": ("island", {}), "run": ("run", {})}
+FOOT = {"island": (-.852,0,.852,.866), "run": (-1.052,0,1.052,.648)}

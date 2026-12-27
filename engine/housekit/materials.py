@@ -3,7 +3,31 @@ import json
 import numpy as np
 from PIL import Image
 
-PERIOD = {"boards": (2.4, 1.2), "tile": (1.2, 1.2), "cloth": (.32, .32)}
+from .textures import PERIOD, surface
+
+# Projects can supply their own rows for catalogue finish names.
+FINISHES = {
+    "china": ["", "#fffaf1", .58, 0],
+    "graphite": ["brush", "#323237", .53, 1],
+    "screen": ["", "#19222b", .86, 0],
+    "shadow": ["", "#222020", .12, 0],
+    "smoke": ["", "#40515a", .74, 1],
+    "inox": ["brush", "#bdbdb9", .52, 1],
+    "alloy": ["brush", "#e3e3da", .8, 1],
+    "gilt": ["brush", "#d6aa6b", .66, 1],
+    "smoked": ["veneer", "#82553c", .31, 0],
+    "ashwood": ["veneer", "#dbb78a", .28, 0],
+    "marble": ["mineral", "#fff9ef", .51, 0],
+    "canvas": ["cloth", "#f6eddf", .09, 0],
+    "indigo": ["silk", "#364e60", .13, 0],
+    "cinnamon": ["silk", "#b86143", .15, 0],
+    "celadon": ["lime", "#6e9788", .45, 0],
+    "ochre": ["lime", "#dfa543", .22, 0],
+    "olive": ["lime", "#63834c", .17, 0],
+    "pine": ["lime", "#305947", .18, 0],
+    "oat": ["lime", "#ecdfc7", .21, 0],
+    "pooltile": ["brickwork", "#80afa7", .52, 0],
+}
 BASE = {
     "paint": "#f5f0e7", "ceiling": "#fffdf8", "base": "#fffaf2",
     "floor": "#d2ac83", "reveal": "#ece6df", "frame": "#434740",
@@ -35,6 +59,11 @@ class Materials:
                 self.hexrgb(tint)
                 self.M[k] = row
 
+        for key, row in FINISHES.items():
+            self.M.setdefault(key, row.copy())
+        for key, texture in (("ext","lap"), ("paint","lime"), ("door","veneer")):
+            self.M[key][0] = texture
+
     @staticmethod
     def hexrgb(tint):
         if len(tint) != 7 or tint[0] != "#":
@@ -57,25 +86,9 @@ class Materials:
         sky = np.where(z[...,None] < 0, np.array([.30,.32,.26]), sky)
         save("daylight", np.log2(1+16*sky)*255/8)
         registry = {}
-        y, x = (np.indices((512,512))+.5)/512
-        rng = np.random.default_rng(19)
         for name in sorted({row[0] for row in self.M.values()}-{""}):
-            if name == "boards":
-                row = (8*y).astype(int)
-                seam = (8*y%1 < .013) | ((x+row*.37)%1 < .002)
-                grain = np.sin(2*np.pi*(y*94+.55*np.sin(2*np.pi*x+row)+.5*np.sin(y*12*np.pi)))
-                h = .2*grain-2*seam
-                value = 234 + rng.uniform(-10,11,8)[row] + 5*grain - seam*51
-            elif name == "tile":
-                seam = (4*x%1 < .015) | (4*y%1 < .015)
-                h = -1.5*seam
-                value = 242 - 58*seam
-            else:
-                h = np.sin(2*np.pi*128*x)*np.cos(2*np.pi*128*y)
-                value = 236 + 11*h
-            gray = value + rng.normal(0, 3, x.shape)
-            save("tex-"+name, np.repeat(gray[...,None], 3, axis=2))
-            normal = [128+20*(np.roll(h,1,i)-np.roll(h,-1,i)) for i in (1,0)]
-            save("tex-"+name+"-n", np.stack([*normal, np.full_like(h, 174)], -1))
+            color, normal = surface(name)
+            save("tex-"+name, color)
+            save("tex-"+name+"-n", normal)
             registry[name] = dict(n=True, scale=.6)
         (data/"textures.json").write_text(json.dumps(registry))

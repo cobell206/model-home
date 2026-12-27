@@ -6,10 +6,15 @@ eyes = [1.62, 1.38]
 figures = true
 mode = "3d"
 
+[outside]
+grade = -0.16
+bounds = [-2.89, -2.96, 9.75, 7.28]
+eye = [2.06, -0.915, 0]
+
 [bake]
-density = 13
-samples = 10
-atlas = 512
+density = 24
+samples = 32
+atlas = 1024
 
 [[floors]]
 id = "lower"

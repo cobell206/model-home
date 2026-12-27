@@ -4,11 +4,15 @@
 | --- | --- |
 | Garden house | Original two-storey demo adapted locally. The dining set, wall removal, garden, porch, study, roof and layout variants use procedural geometry. |
 | Condo | Invented dimensions, furniture, cushions, plants, geometric wall decoration and skyline built from local primitives. The skyline uses two rows of tinted planes over the generated sky. |
-| Template materials | Original color values in each project’s mats directory plus the built-in palette. Only boards, tile and cloth use texture maps. All other surfaces use solid colors. |
+| Template materials | Original color values in each project’s mats directory plus the built-in palette. Procedural textures and relief use the generators in engine/housekit/textures.py. |
 | Demo geometry, palette and furniture | Invented for this repository. Distribution depends on the owner's pending license choice. |
-| boards | Original periodic plank seams, row tones and sine grain in engine/housekit/materials.py. |
-| tile | Original square grid with recessed joints in the same module. |
-| cloth | Original periodic crossed weave in the same module. |
+| [Catalogue](catalog.md) | Geometry adapted locally from the owner’s procedural furniture and fixture code. This includes upholstery grids and welts, bedding fields, towel sweeps, turned sanitary ware, laundry controls and doors, espresso components, joinery and sink profiles. Furniture arrangements and artwork are original. The repository licensing decision applies. |
+| boards and veneer | Seeded periodic grain warped by multiple scales of interpolated noise. Flooring adds staggered seams and independent board tones. |
+| tile and brickwork | Original square and running bond grids with edge roll, recessed grout and seeded glaze variations. |
+| cloth and silk | Original crossed threads with fine grain and optional directional fibres. |
+| mineral | Procedural veins following distorted periodic contours in a mottled base. |
+| brush and lime | Original directional brushing and fine plaster noise. |
+| lap and garden | Periodic overlapping siding courses and seeded granular foliage or lawn cover. |
 | Texture detail | Seeded noise and finite differences of generated heights. Red and green encode tangent relief. Blue reserves roughness. No external pixels. |
 | Daylight | Analytic gradient, ground and directional lobe generated from the configured sun. |
 | State lightmaps, direction and shade | Locally computed from the invented floor geometry and analytic lighting. |

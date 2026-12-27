@@ -6,9 +6,9 @@ figures = false
 mode = "walk"
 
 [bake]
-density = 13
-samples = 10
-atlas = 512
+density = 24
+samples = 32
+atlas = 1024
 
 [[floors]]
 id = "main"

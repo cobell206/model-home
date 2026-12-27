@@ -11,7 +11,7 @@
   "lower": [
     {"id":"counter", "draw":"island", "x":6.24, "y":3.42, "rot":0,
      "option":{"group":"layout","choice":"island"}},
-    {"id":"return_run", "draw":"island", "x":8.58, "y":4.20, "rot":90,
+    {"id":"return_run", "draw":"run", "x":8.58, "y":4.16, "rot":90,
      "option":{"group":"layout","choice":"galley"}}
   ]
 }

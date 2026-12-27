@@ -1,15 +1,15 @@
 # Start from a template
 
-Both projects are fictional. Each is a complete model with a small draft lighting budget. The [original demo](../projects/demo) still works at `projects/demo`.
+Both projects are fictional. Both use the [furniture and fixtures catalogue](catalog.md) and standard lighting settings of 24 texels per metre, 32 samples and a 1024 pixel atlas limit. The [original demo](../projects/demo) still works at `projects/demo`.
 
 | Template | What to try |
 | --- | --- |
 | [Two-storey house](../projects/templates/house-2storey/project.toml) | In Today, open the kitchen door from the dining room. Select Proposed to remove the dividing wall and try an island or a wall run. Switch to Upper and choose ocean or terracotta tile in the bath. |
 | [Condo](../projects/templates/condo/project.toml) | Start in Walk, open the glazed door to the balcony and look out at the city. Switch between a sofa and two armchairs. One floor and one state keep both selectors hidden. |
 
-The house has a porch, planted yard, living room, dining room and kitchen below a landing, study, bedroom and bath. A straight stair aligns with the upper opening. Use the floor buttons to change levels. In Upper 3D, select **Roof** to see the gable roof and full-height exterior walls on that floor. **Reset view** returns to the cutaway. The Scale figures are anonymous.
+The house pairs painted cabinetry with pale wood, brass and rust upholstery. A planted porch leads to the bench, living room and dining space. Look beside the back of the stair for the powder room. The two lower states share the kitchen appliance run. Proposed replaces the partition and short return with a choice of a ribbed island under pendants or storage and a microwave under the side window. Geometry options share the room lighting. Use the floor controls to see the primary bedroom, study, tub and shower, or open the two laundry portholes on the upper landing. The exterior combines the two levels under a standing seam roof.
 
-The condo has an entry, bath, bedroom with closet and a combined living room and kitchen. It has no stairs, figures or scan. The skyline is visible in Walk. The balcony and house porch are walkable. The yard is scenery.
+The condo combines deep teal, pale veneer, walnut and warm stone. Four dining chairs fit beside a two-stool island. The lounge faces a sideboard and abstract print. The bedroom has a fitted wardrobe. Try the inward-opening glass shower screen in the bath. The balcony has a cafe table, chairs, planters and a view of the procedural skyline. The balcony and house porch are walkable.
 
 ## Make a private copy
 

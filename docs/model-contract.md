@@ -31,7 +31,7 @@ For an open porch or balcony, append a plan polygon to `F.exterior_walk`. Model 
 
 Default wall cut is 1.9 m. Use the top layer for parts that go away in cut views. Use one inward-facing quad for mirror metadata and thin boxes on layer `glass` for glazing. Live mirror reflections are deferred.
 
-The built-in palette is in `materials.BASE`. Add unique keys in `mats/*.json` as `[texture, "#rrggbb", gloss, metal]` with gloss from 0 through 1, metal 0 or 1 and texture empty or `boards`, `cloth`, `tile`. Gloss and metal are encoded for future shading. Current rendering uses tint, relief and baked lighting.
+The built-in palette uses reserved keys in `materials.BASE` and replaceable [catalogue finishes](catalog.md) in `materials.FINISHES`. Add unique rows in `mats/*.json` as `[texture, "#rrggbb", gloss, metal]`. Use gloss from 0 through 1 and metal 0 or 1. For the texture, supply an empty string or a key from `textures.PERIOD`. The [provenance table](asset-provenance.md) describes each generator. The repeat lengths in metres apply along the U and V directions.
 
 ## Furnishings
 

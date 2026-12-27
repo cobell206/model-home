@@ -2,6 +2,8 @@
 from shapely.geometry import box
 from housekit import Floor, Room, Opening
 
+from housekit import catalog_furniture as c, catalog_bath as bath, catalog_kitchen as k
+
 H = 2.72
 
 
@@ -25,9 +27,9 @@ def build(state):
         Opening("x",(.76,3.32),6.45,.51,2.4,"window",mull=2),
         Opening("x",(5.52,8.23),6.45,.28,2.4,"window",mull=2),
         Opening("y",(1.06,2.82),8.6,1.08,2.4,"window")])
-    F.leaf(front,"hi",1,0)
-    F.leaf(bath,"lo",-1,0)
-    F.leaf(bed,"hi",1,0)
+    F.leaf(front,"hi",1,0,style=c.door)
+    F.leaf(bath,"lo",-1,0,style=c.door)
+    F.leaf(bed,"hi",1,0,style=c.door)
     F.leaf(deck,"lo",1,0,style=glazed)
     balcony(F)
     kitchen(F)
@@ -36,7 +38,7 @@ def build(state):
     for x,y in [(3.17,1.65),(1.36,1.38),(1.9,4.38),(5.32,1.46),
                 (7.33,1.42),(5.26,4.23),(7.52,4.68)]:
         F.light(x,y,H,1.3)
-    F.eye = [4.66,1.56,23]
+    F.eye = [4.37,1.43,14]
     return F
 
 
@@ -62,9 +64,12 @@ def balcony(F):
     for x in (4,8.58):
         m.box(x-.026,6.55,0,x+.026,7.92,1.06,"opal")
         m.box(x-.03,6.55,1.06,x+.03,7.91,1.11,"night")
-    for x,h in [(7.47,.49),(8.04,.75)]:
-        plant(m,x,7.42,h)
-    F.block(0,0,0,7.24,7.18,8.29,7.68)
+    F.put(c.table,6.68,7.31,0,.646,h=.693,wood="walnut",finish="marble",foot=(-.32,-.32,.32,.32))
+    for x,rot in ((5.84,-90),(7.55,90)):
+        F.put(c.chair,x,7.3,rot,wood="walnut",fabric="marine",foot=(-.24,0,.24,.52))
+    for y,h in [(6.89,.76),(7.51,1.29)]:
+        F.put(c.plant,8.21,y,0,h,"walnut",foot=(-.22,-.22,.22,.22))
+    F.put(c.plant,6.68,7.31,0,.26,z=.693)
     # Distant silhouettes appear in Walk only. Each row faces the apartment.
     for row,y in enumerate((14.8,11.9)):
         for i in range(18):
@@ -79,95 +84,58 @@ def balcony(F):
                            1.49,.17,"mist","top",flat=.92)
 
 
-def plant(m,x,y,h):
-    m.lathe([(.14,0),(.21,.32),(.19,.32),(.18,.28),(0,.28)],(x,y,0),"opal",seg=16)
-    for i in range(8):
-        with m.at(x,y,.27,i*137):
-            z = h*(1-i*.06)
-            m.loft([[(0,t-.04,v),(.08,t,v),(0,t+.04,v),(-.08,t,v)]
-                    for t,v in [(0,0),(.17,z*.65),(.23,z)]],"fern",crease=65)
-
 
 def kitchen(F):
-    m = F.m
-    m.box(4.01,.22,0,4.81,.88,2.38,"night")
-    for z,h in [(.07,.72),(.8,1.56)]:
-        m.box(4.03,.88,z,4.79,.915,z+h,"metal")
-        m.box(4.68,.915,z+.1,4.71,.95,z+h-.09,"night")
-    m.box(4.82,.22,0,8.47,.8,.86,"night")
-    for i in range(6):
-        x = 4.84+.603*i
-        m.box(x,.8,.09,x+.59,.83,.85,"peacock")
-        m.box(x+.21,.83,.77,x+.38,.856,.787,"bronze")
-        m.box(x,.21,1.5,x+.59,.58,2.38,"oak")
-    m.box(4.82,.21,.86,8.48,.87,.91,"opal")
-    m.box(4.82,.204,.91,8.47,.223,1.5,"pool")
-    m.box(5.32,.35,.91,5.97,.77,.92,"metal")
-    m.tube([(5.66,.29,.91),(5.66,.29,1.24),(5.66,.52,1.24),(5.66,.52,1.14)],.016,"bronze")
-    m.box(7.08,.34,.91,7.93,.8,.93,"night")
-    for x in (7.29,7.72):
-        for y in (.46,.68):
-            m.cyl((x,y,.93),.084,.006,"metal")
-    F.block(0,0,0,4.01,.2,8.48,.93)
-    m.box(6.8,1.99,0,8.48,2.45,.9,"peacock")
-    m.box(6.69,1.95,.9,8.49,2.72,.95,"opal")
-    for x in (7.19,7.97):
-        m.lathe([(.2,0),(.22,.025),(.032,.06),(.032,.63)],(x,2.77,0),"night")
-        m.cyl((x,2.77,.63),.195,.061,"walnut",bev=.018)
-        m.cyl((x,2.32,2.08),.009,H-2.08,"night",layer="top")
-        m.lathe([(.148,0),(.147,.08),(.086,.16),(.015,.18)],(x,2.32,1.96),"bronze",layer="top")
-    F.block(0,0,0,6.69,1.95,8.49,2.97)
-    # Low sideboard and a geometric wall hanging.
-    m.box(3.96,3.46,.12,4.35,5.68,.59,"walnut")
-    for y in (3.51,4.22,4.93):
-        m.box(4.35,y,.14,4.37,y+.69,.56,"oak")
-    for y in (3.57,5.54):
-        m.box(3.99,y,0,4.32,y+.055,.12,"night")
-    m.box(3.945,3.84,.91,3.99,5.29,1.88,"cream")
-    m.cyl((3.99,4.32,1.54),.237,.012,"sunny",axis="x")
-    m.box(3.99,4.07,1.02,4.01,5.18,1.22,"peacock")
-    F.block(0,0,0,3.96,3.46,4.37,5.68)
+    F.put(k.kitchen,6.22,.205,0,4.49,"peacock","ashwood","bronze","pool",
+          "slab","marble","celadon",foot=(-2.245,0,2.245,.781))
+    F.put(k.island,7.48,2.824,180,1.854,.888,"walnut","bronze",style="slab",
+          foot=(-.93,0,.93,.888))
+    for x in (7.06,7.87):
+        F.put(c.stool,x,3.123,180,"walnut","cream",foot=(-.22,0,.22,.43))
+        c.pendant(F,x,2.347,H,1.937,.168,"bronze")
+    for x in (5.35,6.42,7.69):
+        F.lights.append((x,.512,1.492,.175,1.45,.089))
+    c.dining(F,5.404,2.557,.5,"walnut","marine",45)
+    F.put(c.media,3.958,4.766,-90,1.937,"walnut",False,foot=(-.97,0,.97,.39))
+    F.put(c.art,3.95,4.77,-90,1.42,.999,"peacock","walnut",phase=5.6,z=.79)
+    F.put(c.books,4.16,4.312,-84,3,False,z=.49)
+    F.put(c.art,8.494,4.728,90,1.67,1.09,"cinnamon","peacock",z=1.12)
+    F.put(c.blind,8.49,1.94,90,1.861,.361,"cream",z=2.474)
+    F.put(c.curtains,6.87,6.34,180,2.641)
+    F.put(c.plant,5.685,5.938,0,1.297,"marble",foot=(-.213,-.213,.213,.213))
+    F.put(c.rug,3.179,.28,0,1.036,1.123,"cream","walnut")
+    for y in (1.76,1.95,2.14):
+        F.put(bath.hook,2.563,y,-90,z=1.598)
 
 
 def bedroom(F):
-    m = F.m
-    m.box(.23,2.71,0,2.35,3.24,2.45,"walnut")
-    for i in range(4):
-        x = .24+i*.526
-        m.box(x,3.24,.08,x+.516,3.275,2.43,"oak")
-        m.box(x+(.44 if i%2==0 else .05),3.275,.81,x+(.46 if i%2==0 else .07),3.31,1.24,"night")
-    F.block(0,0,0,.23,2.71,2.35,3.31)
-    m.box(.22,3.8,0,.32,5.62,1.07,"peacock")
-    m.box(.32,3.85,0,2.45,5.57,.32,"walnut")
-    m.box(.34,3.87,.32,2.43,5.55,.55,"opal")
-    m.box(.95,3.84,.55,2.44,5.58,.65,"cream")
-    m.box(1.88,3.827,.65,2.25,5.59,.69,"coral")
-    for y in (3.98,4.8):
-        m.box(.38,y,.55,.87,y+.65,.72,"cream")
-    F.block(0,0,0,.22,3.8,2.45,5.62)
-    for y in (3.55,5.89):
-        m.cyl((.55,y,0),.21,.48,"walnut")
-        m.cyl((.55,y,.48),.23,.035,"opal")
-        m.cyl((.55,y,.515),.025,.23,"bronze")
-        m.cyl((.55,y,.745),.139,.165,"cream")
-        F.block(.55,y,0,-.23,-.23,.23,.23)
+    F.put(k.cabinet,1.335,2.694,0,2.137,.511,2.455,"ashwood","bronze","slab",
+          doors=4,foot=(-1.07,0,1.07,.54))
+    F.put(c.rug,1.44,3.589,0,2.67,2.314,"cream","walnut")
+    F.put(c.bed,.219,4.726,-90,1.623,2.137,"walnut","cream","cinnamon","marine",
+          foot=(-.87,0,.87,2.17))
+    for y in (3.56,5.887):
+        F.put(c.nightstand,.22,y,-90,.475,"walnut",foot=(-.24,0,.24,.424))
+        F.put(c.lamp,.431,y,0,.429,"bronze",z=.54)
+        F.lights.append((.46,y,.822,.135,.32,.12))
+    for y,accent in ((4.41,"ochre"),(5.035,"celadon")):
+        F.put(c.art,.204,y,-90,.552,.771,accent,"peacock",phase=3 if y>5 else 0,z=1.349)
+    F.put(c.curtains,2.035,6.346,180,2.56)
+    F.put(c.crown,2.,2.69,0,3.6,H)
+    F.put(c.crown,.2,4.52,-90,3.66,H)
+    F.put(c.crown,3.8,4.52,90,3.66,H)
+    F.put(c.crown,2.,6.35,180,3.6,H)
+    F.put(c.plant,3.337,5.912,0,1.341,"walnut",foot=(-.22,-.22,.22,.22))
 
 
 def bathroom(F):
-    m = F.m
-    m.box(.23,1.38,0,1.16,2.53,.065,"pool")
-    m.box(.205,1.38,.065,.23,2.53,2.39,"pool")
-    m.box(1.14,1.97,.065,1.155,2.52,2.11,"glass","glass")
-    m.box(.24,1.38,.065,1.14,1.395,2.11,"glass","glass")
-    m.tube([(.235,2.15,1.02),(.235,2.15,2.1),(.54,2.15,2.1)],.016,"bronze",layer="top")
-    m.cyl((.54,2.15,2.05),.14,.05,"bronze",layer="top")
-    m.box(1.29,2,.08,2.37,2.52,.83,"oak")
-    m.box(1.27,1.96,.83,2.38,2.53,.88,"opal")
-    m.lathe([(.12,0),(.2,.123),(.19,.123),(.1,.019),(0,.019)],(1.8,2.2,.88),"opal")
-    m.tube([(1.8,2.46,.88),(1.8,2.46,1.14),(1.8,2.26,1.14)],.016,"bronze")
-    m.quad((1.42,2.535,1.2),(1,0,0),(0,0,1),.82,.82,"mirror",split=True)
-    m.box(.23,.47,0,.44,.9,.8,"opal")
-    m.lathe([(.12,0),(.135,.19),(.213,.34),(.213,.42),(0,.42)],(.66,.69,0),"opal")
-    F.block(0,0,0,.21,1.38,1.16,2.55)
-    F.block(0,0,0,1.27,1.96,2.38,2.54)
-    F.block(0,0,0,.23,.47,.88,.91)
+    bath.shower(F,"shower",.203,1.967,-90,1.15,.954,"pool","bronze")
+    F.put(bath.toilet,.218,.741,-90,foot=(-.21,0,.21,.715))
+    F.put(bath.vanity,1.808,2.527,180,1.091,.51,"walnut","bronze",style="slab",
+          foot=(-.55,0,.55,.508))
+    F.m.box(1.164,2.529,.88,2.419,2.549,2.416,"pool")
+    F.put(bath.mirror,1.808,2.529,180,.773,1.023,"bronze",z=1.025)
+    for x in (1.305,2.303):
+        c.sconce(F,x,2.527,180,1.407,"bronze",.274)
+    F.put(bath.towel_bar,1.337,.201,0,.516,.427,"cream",z=1.27)
+    F.put(c.art,.204,.787,-90,.548,.664,"celadon","pine",z=1.207)

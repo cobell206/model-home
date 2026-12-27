@@ -1,13 +1,13 @@
 {
-  "birch": ["boards", "#e6bc8b", 0.34, 0],
-  "ink": ["", "#234641", 0.4, 0],
-  "sage": ["", "#94b6a2", 0.27, 0],
+  "birch": ["boards", "#d5ae81", 0.34, 0],
+  "ink": ["lime", "#354e49", 0.4, 0],
+  "sage": ["lime", "#90a38c", 0.27, 0],
   "slate": ["tile", "#839597", 0.3, 0],
-  "blue": ["tile", "#447993", 0.55, 0],
-  "clay": ["tile", "#cc795a", 0.45, 0],
-  "stone": ["", "#fbf3de", 0.42, 0],
-  "brass": ["", "#cb9350", 0.61, 1],
+  "blue": ["brickwork", "#487b89", 0.55, 0],
+  "clay": ["brickwork", "#cc795a", 0.45, 0],
+  "stone": ["mineral", "#fbf3de", 0.42, 0],
+  "brass": ["brush", "#cb9350", 0.61, 1],
   "wool": ["cloth", "#e8d6bb", 0.05, 0],
-  "rust": ["cloth", "#c96239", 0.09, 0],
-  "linen": ["cloth", "#92b9b1", 0.1, 0]
+  "rust": ["cloth", "#b96140", 0.09, 0],
+  "linen": ["cloth", "#81968e", 0.1, 0]
 }
