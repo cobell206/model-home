@@ -109,7 +109,16 @@ export async function loadState(key, floor, config) {
     return m;
   }));
   g.add(...meshes);
-  return { key, meta, g, doors, meshes, elevation:floor.elevation };
+  // The plan outline stops at the walls. Include yards and decks in framing,
+  // leaving the distant Walk backdrop on the top layer out of the calculation.
+  const extent = new T.Box3();
+  for (const m of meshes) if (m.userData.layer==='base' && !m.userData.door) {
+    m.geometry.computeBoundingBox();
+    extent.union(m.geometry.boundingBox);
+  }
+  const {min,max}=extent;
+  const bounds=extent.isEmpty()?meta.bounds:[min.x,min.y,max.x,max.y].map(v=>v*meta.q);
+  return { key, meta, g, doors, meshes, bounds, elevation:floor.elevation };
 }
 
 // Neutral scale references. Each pair uses the selected project's eye levels.

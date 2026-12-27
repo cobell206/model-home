@@ -219,7 +219,7 @@ function startWalk() {
 function reset() {
   if (!cur) return;
   tape=[]; S.measuring=false; S.roof=false; keys.clear(); hover(); hint('');
-  const [x,y,X,Y]=cur.meta.bounds, w=X-x, d=Y-y;
+  const [x,y,X,Y]=cur.bounds, w=X-x, d=Y-y;
   const center=W((x+X)/2,(y+Y)/2,cur.elevation+cur.meta.cut*.34);
   const aspect=innerWidth/innerHeight, plan=S.mode==='plan', walk=S.mode==='walk';
   const size=Math.max((w+(plan?0:d*.26))/aspect,d+(plan?0:w*.2));
