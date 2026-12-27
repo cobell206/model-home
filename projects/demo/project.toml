@@ -1,0 +1,24 @@
+id = "courtyard"
+title = "The little loft"
+units = "m"
+sun = [0.48, -0.62, 0.72]
+eyes = [1.62, 1.38]
+figures = true
+mode = "3d"
+
+[bake]
+density = 14
+samples = 12
+atlas = 512
+
+[[floors]]
+id = "lower"
+label = "Ground"
+elevation = 0
+states = { current = "Today", remodel = "Proposed" }
+
+[[floors]]
+id = "upper"
+label = "Loft"
+elevation = 2.88
+states = { current = "Today" }

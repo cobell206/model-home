@@ -1,0 +1,15 @@
+{
+  "options": [
+    {"id":"preparation", "floor":"lower", "states":["current","remodel"],
+     "label":"Kitchen island", "default":"island",
+     "choices":[{"id":"island","label":"Island"},{"id":"clear","label":"Open floor"}]},
+    {"id":"splash", "kind":"material", "floor":"upper", "states":["current"],
+     "label":"Bath tile", "default":"ocean",
+     "choices":[{"id":"ocean","label":"Ocean","mats":{}},
+                {"id":"earth","label":"Terracotta","mats":{"blue":"clay"}}]}
+  ],
+  "lower": [
+    {"id":"counter", "draw":"island", "x":5.92, "y":2.15, "rot":0,
+     "option":{"group":"preparation","choice":"island"}}
+  ]
+}
