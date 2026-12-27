@@ -92,12 +92,12 @@ def light(p):
     stamp.write_text(before)
 
 
-def runtime(dest, scans):
+def runtime_files(scans):
     viewer = Path(__file__).with_name("viewer")
     if not viewer.exists():
         viewer = Path(__file__).resolve().parents[2]/"viewer"
-    for name in ("index.html", "app.js", "style.css", "scene.js"):
-        shutil.copyfile(viewer/name, dest/name)
+    sources = {name: viewer/name for name in ("index.html", "app.js", "style.css", "scene.js")}
+    sources["lib/LICENSE.earcut"] = viewer/"LICENSE.earcut"
     modules = Path(os.getenv("HOUSEKIT_MODULES", "node_modules"))/"three"
     if json.loads((modules/"package.json").read_text())["version"] != "0.188.0":
         raise ValueError("Use the pinned runtime dependency")
@@ -105,11 +105,10 @@ def runtime(dest, scans):
     files += [f"examples/jsm/lines/{name}.js" for name in
               ("Line2", "LineGeometry", "LineMaterial", "LineSegments2", "LineSegmentsGeometry")]
     if scans:
+        sources["lib/LICENSE.meshopt"] = viewer/"LICENSE.meshopt"
         files += ["examples/jsm/"+f for f in ["libs/meshopt_decoder.module.js", "loaders/GLTFLoader.js", "utils/BufferGeometryUtils.js", "utils/SkeletonUtils.js"]]
-    for name in files:
-        target = dest/"lib"/name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(modules/name, target)
+    sources.update({f"lib/{name}": modules/name for name in files})
+    return sources
 
 
 def stage(p):
@@ -120,7 +119,10 @@ def stage(p):
         root = Path(tmp)/"site"
         data = root/"data"
         data.mkdir(parents=True)
-        runtime(root, p.scans)
+        for name, source in runtime_files(p.scans).items():
+            target = root/name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
         assets = ["textures.json", "daylight.webp"]
         # Stage the textures that were actually generated for this bake.
         for tex in sorted(json.loads((baked/"textures.json").read_text())):

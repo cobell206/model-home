@@ -17,7 +17,7 @@ packages = ["housekit", "housekit.viewer", "housekit.templates"]
 package-dir = {housekit = "engine/housekit", "housekit.viewer" = "viewer", "housekit.templates" = "projects/templates"}
 
 [tool.setuptools.package-data]
-"housekit.viewer" = ["*.html", "*.css", "*.js"]
+"housekit.viewer" = ["*.html", "*.css", "*.js", "LICENSE.earcut", "LICENSE.meshopt"]
 "housekit.templates" = [
   "condo/project.toml", "condo/furniture.json", "condo/floors/*.py",
   "condo/furniture/*.py", "condo/mats/*.json",
