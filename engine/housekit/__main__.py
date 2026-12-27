@@ -111,38 +111,46 @@ def runtime_files(scans):
     return sources
 
 
-def stage(p):
+def site_sources(p, generated):
+    """Derive the entire inventory without reading anything from a previous site."""
     baked = p.build/"baked"
     if (baked/"inputs.sha256").read_text() != digest(p):
         raise ValueError("Project changed, bake again")
+    sources = runtime_files(p.scans)
+    assets = ["textures.json", "daylight.webp"]
+    for tex in sorted(json.loads((baked/"textures.json").read_text())):
+        if tex not in p.materials.PERIOD:
+            raise ValueError(f"Unknown texture {tex}")
+        assets.extend([f"tex-{tex}.webp", f"tex-{tex}-n.webp"])
+    for uid in p.states:
+        assets.extend(uid+s for s in (".json", "-dir.webp", "-light.webp", "-shade.json"))
+    data = {name: baked/name for name in assets}
+    data.update({key+".glb": path for key, path in p.scans.items()})
+    for uid in p.states:
+        raw, packed = data[uid+".json"], generated/(uid+".pack.json")
+        a, b = pack(raw, packed)
+        if unpack(packed) != json.loads(raw.read_text()):
+            raise ValueError(f"Failed round trip for {uid}")
+        data[packed.name] = packed
+        print(uid, a, "bytes to", b)
+    files = {name: data[name].stat().st_size for name in sorted(data)}
+    manifest = generated/"manifest.json"
+    manifest.write_text(json.dumps(dict(p.manifest, files=files), allow_nan=False))
+    data[manifest.name] = manifest
+    sources.update({f"data/{name}": path for name, path in data.items()})
+    return sources
+
+
+def stage(p):
     with tempfile.TemporaryDirectory(dir=p.build) as tmp:
         root = Path(tmp)/"site"
         data = root/"data"
         data.mkdir(parents=True)
-        for name, source in runtime_files(p.scans).items():
+        for name, source in site_sources(p, data).items():
             target = root/name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source, target)
-        assets = ["textures.json", "daylight.webp"]
-        # Stage the textures that were actually generated for this bake.
-        for tex in sorted(json.loads((baked/"textures.json").read_text())):
-            if tex not in p.materials.PERIOD:
-                raise ValueError(f"Unknown texture {tex}")
-            assets.extend([f"tex-{tex}.webp", f"tex-{tex}-n.webp"])
-        for key, path in p.scans.items():
-            shutil.copyfile(path, data/(key+".glb"))
-        for uid in p.states:
-            assets.extend(uid+s for s in [".json","-dir.webp","-light.webp","-shade.json"])
-        for name in assets:
-            shutil.copyfile(baked/name, data/name)
-        for uid in p.states:
-            raw, packed = data/(uid+".json"), data/(uid+".pack.json")
-            a,b = pack(raw, packed)
-            if unpack(packed) != json.loads(raw.read_text()):
-                raise ValueError(f"Failed round trip for {uid}")
-            print(uid, a, "bytes to", b)
-        files = {f.name:f.stat().st_size for f in sorted(data.iterdir())}
-        (data/"manifest.json").write_text(json.dumps(dict(p.manifest, files=files), allow_nan=False))
+            if source != target:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, target)
         site = p.build/"site"
         previous = Path(tmp)/"previous"
         if site.exists():
@@ -158,24 +166,38 @@ def stage(p):
     print(site)
 
 
+def file_hash(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").digest()
+
+
+def verify_site(site, sources):
+    expected = set(sources)
+    directories = {parent for name in expected for parent in Path(name).parents}
+    pending = [site]
+    while pending:
+        path = pending.pop()
+        relative = path.relative_to(site)
+        if path.is_symlink():
+            raise ValueError(f"Symlink in site: {relative}")
+        if relative in directories and path.is_dir():
+            pending.extend(path.iterdir())
+            continue
+        name = relative.as_posix()
+        if name not in expected or not path.is_file():
+            raise ValueError(f"Unexpected site entry: {name}")
+        if file_hash(path) != file_hash(sources[name]):
+            raise ValueError(f"Staged content mismatch: {name}")
+        expected.remove(name)
+    if expected:
+        raise ValueError(f"Missing site files: {sorted(expected)}")
+
+
 def test(p):
     check(p)
-    data = p.build/"site"/"data"
-    manifest = json.loads((data/"manifest.json").read_text())
-    files = manifest.pop("files")
-    if manifest != p.manifest or (p.build/"baked"/"inputs.sha256").read_text() != digest(p):
-        raise ValueError("Stale build")
-    if files != {f.name:f.stat().st_size for f in data.iterdir() if f.name != "manifest.json"}:
-        raise ValueError("Staged file list or size mismatch")
-    for key in p.states:
-        rows = json.loads((data/(key+".json")).read_text())
-        baked = p.build/"baked"
-        for suffix in (".json", "-dir.webp", "-light.webp", "-shade.json"):
-            if (data/(key+suffix)).read_bytes() != (baked/(key+suffix)).read_bytes():
-                raise ValueError(f"Stale asset {key}{suffix}")
-        if unpack(data/(key+".pack.json")) != rows:
-            raise ValueError(f"Stale pack for {key}")
-    print("Project and staged data passed")
+    with tempfile.TemporaryDirectory() as tmp:
+        verify_site(p.build/"site", site_sources(p, Path(tmp)))
+    print("Project and staged site passed")
 
 
 def main():

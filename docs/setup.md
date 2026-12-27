@@ -28,7 +28,15 @@ python -I -m housekit serve --project projects/demo --port 8000
 
 Open [the loopback site](http://127.0.0.1:8000/). Stop serving with Ctrl+C. The same commands work without `-I` after installation. Replace `projects/demo` with an absolute private project directory or omit the flag to use `HOUSEKIT_PROJECT`. Use a unique project ID for local preferences.
 
-Build checks the models and alternatives. Bake generates surfaces, light, geometry and shade grids in `build/baked/` for all declared states, serially. Pack creates a fresh `build/site/` from selected files and validates round trips. Keep that directory disposable. Test compares the staged files against the project and bake. Serve binds to loopback and exposes only the staged directory. There is no automatic publishing.
+Build checks the models and alternatives. Bake generates surfaces, light, geometry and shade grids in `build/baked/` for all declared states, serially. Pack creates a fresh `build/site/` from selected files and validates round trips. Keep that directory disposable. Serve binds to loopback and exposes only the staged directory. There is no automatic publishing.
+
+### What test checks
+
+- Rebuilds the models and alternatives as in `build`. Checks the bake stamp against `project.toml`, `furniture.json`, floor and furniture Python files and material JSON files.
+- Derives the complete site inventory from the viewer, pinned runtime installation, project and baked texture list. Rejects missing files, extra entries, symlinks and special files anywhere in the stage.
+- Compares SHA-256 hashes for every staged file against its source. This includes the viewer, modules, [required notices](../THIRD_PARTY_NOTICES.md), texture index, color and normal maps, sky, raw scenes, light and direction maps, shade grids and any private scan files. It regenerates the manifest with file sizes and the scene packs in temporary storage, checks each pack round trip and compares their hashes too.
+
+The check trusts the source files, installed dependencies and bake. Engine changes and external helpers fall outside the bake stamp, so rebake after changing them. Run the browser checks separately and complete the [manual privacy review](privacy.md) before sharing. Even a passing site can contain private data.
 
 Drag or pinch in 3D, pan in Plan and select doors to move them. In Walk, drag to look, tap the floor to move or use WASD or arrows. Adjust standing height with the slider. Choose a floor or version when available. Open Options or select a marker on the model to change furnishings and finishes. Drag scale figures in 3D when People is enabled. Measure across opposing surfaces or between two points. Select a measurement and press Delete to remove it. See [viewer settings](data-format.md#viewer-settings) and the [full test list](viewer-sync.md).
 

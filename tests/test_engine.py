@@ -1,13 +1,16 @@
 import base64
 import json
+import os
 import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 from shapely.geometry import Polygon, Point
 
+from housekit import __main__ as cli
 from housekit import Model, Room, Floor, Opening
 from housekit.floors import door_meta
 from housekit.pack import ARRAYS, pack, unpack
@@ -105,3 +108,78 @@ class Contract(unittest.TestCase):
             p = Project(root)
             self.assertEqual(p.manifest["floors"][0]["scan"], "lower.glb")
             self.assertNotIn(str(root),json.dumps(p.manifest))
+
+
+class StagedSite(unittest.TestCase):
+    """Use a small synthetic bake and dependency tree to exercise pack and test."""
+
+    def setUp(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.dict(os.environ, HOUSEKIT_MODULES=str(root)))
+        self.enterContext(patch.object(cli, "check"))
+        modules = root/"three"
+        modules.mkdir()
+        (modules/"package.json").write_text('{"version":"0.188.0"}')
+        for name, path in cli.runtime_files(True).items():
+            if path.is_relative_to(modules):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(name)
+
+        p = self.project = Project(DEMO)
+        p.build = root/"build"
+        self.site = p.build/"site"
+        baked = p.build/"baked"
+        baked.mkdir(parents=True)
+        (baked/"inputs.sha256").write_text(cli.digest(p))
+        (baked/"textures.json").write_text("{}")
+        (baked/"daylight.webp").write_bytes(b"sky")
+        for key in p.states:
+            (baked/(key+".json")).write_text("[{}]")
+            for suffix in ("-dir.webp", "-light.webp", "-shade.json"):
+                (baked/(key+suffix)).write_text(suffix)
+        cli.stage(p)
+
+    def test_extra_root_file(self):
+        (self.site/"extra.txt").touch()
+        with self.assertRaisesRegex(ValueError, "Unexpected site entry: extra.txt"):
+            cli.test(self.project)
+
+    def test_moved_license(self):
+        (self.site/"lib/LICENSE").rename(self.site.parent/"LICENSE")
+        with self.assertRaisesRegex(ValueError, "Missing site files.*lib/LICENSE"):
+            cli.test(self.project)
+
+    def test_equal_length_corruption(self):
+        sky = self.site/"data/daylight.webp"
+        sky.write_bytes(bytes(sky.stat().st_size))
+        with self.assertRaisesRegex(ValueError, "content mismatch: data/daylight.webp"):
+            cli.test(self.project)
+
+    def test_link_to_identical_directory(self):
+        lib = self.site/"lib"
+        original = lib.rename(self.site.parent/"lib")
+        lib.symlink_to(original, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "Symlink in site: lib"):
+            cli.test(self.project)
+
+    def test_notices_and_scan_source(self):
+        p = self.project
+        cli.test(p)
+        self.assertTrue((self.site/"lib/LICENSE.earcut").is_file())
+        notice = self.site/"lib/LICENSE.meshopt"
+        self.assertFalse(notice.exists())
+        scan = p.build/"sample.glb"
+        scan.write_bytes(b"sample")
+        p.scans["lower"] = scan
+        cli.stage(p)
+        cli.test(p)
+        self.assertTrue(notice.is_file())
+        scan.write_bytes(b"change")
+        with self.assertRaisesRegex(ValueError, "content mismatch: data/lower.glb"):
+            cli.test(p)
+
+    def test_packed_bytes(self):
+        packed = self.site/"data/lower-current.pack.json"
+        packed.write_text(packed.read_text()+" ")
+        with self.assertRaisesRegex(ValueError, "content mismatch: data/lower-current.pack.json"):
+            cli.test(self.project)
