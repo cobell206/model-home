@@ -170,7 +170,7 @@ def cabinet(m,w=.6,d=.6,h=.877,mat="oat",metal="gilt",style="shaker",
 
 
 def counter(m,w,d=.65,h=.036,mat="marble",cutout=None):
-    """Eased perimeter with an optional hole given by a plan polygon."""
+    """Eased stone with lined openings given by a polygon or multipolygon."""
     a = w/2
     rings = [rrect(i-a,i,a-i,d-i,.009-i,z,4)
              for i,z in ((.003,0),(0,.003),(0,h-.004),(.001,h-.001),(.004,h))]
@@ -178,8 +178,9 @@ def counter(m,w,d=.65,h=.036,mat="marble",cutout=None):
     if cutout is not None:
         # Close the stone reveal all the way down to the undermount flange.
         from shapely.geometry.polygon import orient
-        lip = np.asarray(orient(cutout,sign=-1).exterior.coords)[:-1]
-        m.loft([np.c_[lip,np.full(len(lip),z)] for z in (0,h)],mat,cap0=False,cap1=False)
+        for opening in getattr(cutout,"geoms",[cutout]):
+            lip = np.asarray(orient(opening,sign=-1).exterior.coords)[:-1]
+            m.loft([np.c_[lip,np.full(len(lip),z)] for z in (0,h)],mat,cap0=False,cap1=False)
     for ring,z,sign in [(rings[0],0,-1),(rings[-1],h,1)]:
         p = Polygon(ring[:,:2])
         if cutout is not None:
@@ -461,7 +462,7 @@ def _oven_front(m, w, d, lo, hi, steel, trim):
 
 
 def pro_range(m,w=1.2192,d=.711,steel="inox",trim="alloy"):
-    """Six sealed burners, right griddle, two ovens. Cooking surface at .934."""
+    """Six sealed burners, side griddle, two ovens. Cooking surface at .934."""
     a = w/2
     m.box(.037-a,.032,0,a-.037,d-.081,.13,"shadow")
     m.box(-a,.026,.097,a,d-.046,.902,"graphite")

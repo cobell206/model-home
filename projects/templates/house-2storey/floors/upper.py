@@ -23,6 +23,7 @@ def build(state):
     F = Floor([(0,0),(9.6,0),(9.6,6.4),(0,6.4)], rooms,
               [bed,study,bath,Opening("x",(3.68,6.92),.1,.64,2.32,"window",mull=2),
                Opening("x",(3.04,4.16),6.3,1.12,2.34,"window"),
+               Opening("x",(7.833,9.125),6.3,1.154,2.31,"window",mull=0),
                Opening("x",(5.02,5.66),6.3,1.2,2.32,"window",mull=0),
                Opening("x",(.45,1.74),6.3,.8,2.25,"window")],
               holes=box(.2,1.25,1.2,4.65))
@@ -46,12 +47,19 @@ def build(state):
     utility(F)
     for x,y in [(1.75,2.8),(1.23,5.34),(4.42,1.6),(7.42,1.6),(5.9,4.8),(8,5.15),(3.6,4.95)]:
         F.light(x,y,h,1.055)
+    for face in m.faces:
+        if face["mat"]=="oak":
+            face["uv"] *= .75
     F.eye = [4.12,1.84,90]
     roof(m,h+.12)
     return F
 
 
 def bedroom(F):
+    # Slatted millwork behind the upholstered headboard and bedside tables.
+    for i in range(50):
+        y = .268+i*.061
+        F.m.box(9.381,y,.124,9.398,y+.036,2.502,"smoked")
     F.put(c.bed,9.382,1.773,90,1.748,2.182,"smoked","linen","rust","ink",
           foot=(-.934,0,.934,2.2))
     F.put(c.rug,7.546,.481,0,2.787,2.557,"wool","ink")
@@ -61,7 +69,7 @@ def bedroom(F):
         F.lights.append((9.116,y,.929,.158,.4,.084))
     for y in (.827,2.713):
         F.m.box(9.319,y,.122,9.399,y+.027,2.533,"ashwood")
-    F.put(c.art,9.393,1.773,90,1.432,.79,"rust","pine",z=1.415)
+    F.put(c.art,9.379,1.773,90,1.432,.79,"rust","pine",z=1.415)
     F.put(c.curtains,5.296,.203,0,3.252,2.466,cloth="wool")
     F.put(c.dresser,3.893,3.337,180,1.677,.472,.815,foot=(-.84,0,.84,.474))
     F.put(b.mirror,3.897,3.342,180,1.075,.857,z=1.023)
@@ -86,24 +94,24 @@ def soaking_tub(m,w=1.69,d=.79):
                            (.57,.578,.111),(.483,.501,.102)]]
     m.loft(rings,"china",crease=68)
     m.cyl((0,0,.102),.039,.007,"brass",bev=.002)
-    m.cyl((0,d/2+.087,0),.083,.019,"brass",bev=.005)
-    m.cyl((0,d/2+.087,.019),.025,.819,"brass")
-    m.tube([(0,d/2+.087,.815),(0,d/2+.087,.846),(0,d/2+.054,.865),
+    m.cyl((0,d/2+.062,0),.074,.019,"brass",bev=.005)
+    m.cyl((0,d/2+.062,.019),.025,.819,"brass")
+    m.tube([(0,d/2+.062,.815),(0,d/2+.062,.846),(0,d/2+.054,.865),
             (0,d/2-.154,.865),(0,d/2-.184,.848),(0,d/2-.184,.817)],.017,"brass")
-    m.cyl((-.066,d/2+.087,.741),.033,.132,"brass","x",16)
+    m.cyl((-.066,d/2+.062,.741),.033,.132,"brass","x",16)
     for x in (-.059,.059):
-        m.cyl((x,d/2+.087,.749),.008,.121,"brass",seg=10)
-    with m.at(-.357,0,.615,6):
-        c.slab(m,.236,d+.019,.022,"smoked")
+        m.cyl((x,d/2+.062,.749),.008,.121,"brass",seg=10)
+    with m.at(-.357,-d/2,.613,0):
+        c.slab(m,.236,d,.022,"smoked")
     for y,h in ((.108,.114),(.201,.073)):
-        m.cyl((-.397,y,.637),.037,h,"oat",bev=.003)
+        m.cyl((-.397,y,.635),.037,h,"oat",bev=.003)
 
 
 def wet_room(F,tile):
     m = F.m
     # Open at the front of the left screen. The floor continues into the shower.
     m.box(7.945,3.49,0,9.398,3.519,2.61,tile)
-    m.box(9.373,3.519,0,9.399,5.035,2.61,tile)
+    m.box(9.373,3.519,0,9.399,4.658,2.61,tile)
     # A deep lined pocket within the furred supply wall.
     for x0,z0,x1,z1 in [(7.945,.001,9.373,1.086),(7.945,1.452,9.373,2.61),
                         (7.945,1.086,8.153,1.452),(8.868,1.086,9.373,1.452)]:
@@ -112,22 +120,32 @@ def wet_room(F,tile):
     for x,h,mat in [(8.278,.166,"pine"),(8.381,.222,"china"),(8.475,.185,"smoked")]:
         m.cyl((x,3.596,1.111),.036,h,mat,bev=.009)
         m.cyl((x,3.596,1.111+h),.017,.027,"brass")
-    F.put(b.shower_valve,9.373,4.137,90,"brass",2.266,.496)
-    m.box(8.784,4.604,.015,9.37,5.012,.406,tile)
-    m.box(8.756,4.572,.406,9.371,5.015,.464,"stone")
+    F.put(b.shower_valve,9.373,3.946,90,"brass",2.266,.496)
+    # Slide rail, hand spray and hose opposite the entry.
+    for z in (.966,1.876):
+        m.cyl((9.29,4.14,z),.022,.084,"brass","x",14)
+    m.cyl((9.3,4.14,.916),.011,1.011,"brass",seg=14)
+    m.cyl((9.206,4.14,1.463),.022,.105,"brass","x",14)
+    m.cyl((9.214,4.14,1.363),.018,.246,"brass",seg=14)
+    m.cyl((9.183,4.14,1.632),.064,.053,"brass","x",22,bev=.009)
+    m.cyl((9.18,4.14,1.632),.056,.004,"graphite","x",18)
+    m.tube([(9.214,4.14,1.365),(9.177,4.127,.697),(9.189,4.073,.631),
+            (9.222,3.975,.621),(9.251,3.922,.655),(9.326,3.946,1.067)],.007,"brass",8)
+    m.box(8.835,4.227,.001,9.37,4.635,.406,tile)
+    m.box(8.807,4.195,.406,9.371,4.638,.464,"stone")
     m.box(8.151,3.728,.001,9.197,3.791,.005,"graphite")
     for i in range(24):
         x = 8.162+i*.043
         m.box(x,3.732,.005,x+.032,3.786,.007,"inox")
-    m.box(7.958,3.65,.006,7.97,4.316,2.184,"glass","glass",split=False)
-    m.box(7.958,5.02,.006,9.372,5.032,2.184,"glass","glass",split=False)
+    m.box(7.958,3.65,.006,7.97,3.939,2.184,"glass","glass",split=False)
+    m.box(7.958,4.643,.006,9.372,4.655,2.184,"glass","glass",split=False)
     for z in (.005,2.177):
-        m.box(7.953,3.65,z,7.975,4.316,z+.014,"brass")
-        m.box(7.953,5.015,z,9.374,5.037,z+.014,"brass")
-    for x,y in [(7.964,4.308),(7.964,5.026)]:
+        m.box(7.953,3.65,z,7.975,3.939,z+.014,"brass")
+        m.box(7.953,4.638,z,9.374,4.66,z+.014,"brass")
+    for x,y in [(7.964,3.931),(7.964,4.649)]:
         m.cyl((x,y,.006),.012,2.181,"brass",seg=10)
-    for bounds in [(7.94,3.49,7.983,4.316),(7.944,5.012,9.384,5.041),
-                   (8.747,4.57,9.4,5.02),(7.94,3.49,9.4,3.667)]:
+    for bounds in [(7.94,3.49,7.983,3.939),(7.944,4.635,9.384,4.664),
+                   (8.803,4.193,9.4,4.643),(7.94,3.49,9.4,3.667)]:
         F.block(0,0,0,*bounds)
 
 
@@ -137,14 +155,39 @@ def bathroom(F,state):
     with finish(m,"splash") if state=="remodel" else nullcontext():
         wet_room(F,tile)
         m.box(5.674,6.17,.813,7.574,6.198,2.484,tile)
+    # One stone top shared by both basins.
+    from shapely.affinity import translate
+    holes = []
+    with m.at(6.625,6.169,0,180):
+        for dx in (-.465,.465):
+            with m.at(dx,0,.169):
+                k.cabinet(m,.916,.538,.655,"smoked","brass",drawers=2,upper=True,basin=True)
+            with m.at(dx,.131,.824):
+                holes.append(translate(k.sink(m,.551,.373,.149,grate=False),dx,.131))
+            with m.at(dx,.067,.88):
+                k.faucet(m,"brass",.251,.151)
+        with m.at(0,0,.824):
+            k.counter(m,1.871,.57,.056,"stone",holes[0].union(holes[1]))
+        with m.at(0,.145,.88):
+            c.plant(m,.309,"china")
+        for x in (-.804,.804):
+            m.cyl((x,.16,.88),.038,.134,"oat",bev=.012)
+            m.cyl((x,.16,1.014),.016,.034,"brass")
+            m.cyl((x-.043,.16,1.048),.005,.057,"brass","x",10)
+    F.block(0,0,0,5.687,5.591,7.563,6.17)
+    k.task_strip(F,6.625,5.786,180,1.764,.17,.083)
     for x in (6.16,7.09):
-        F.put(b.vanity,x,6.169,180,.928,.566,"smoked","brass","stone",foot=(-.464,0,.464,.566))
         F.put(b.mirror,x,6.17,180,.684,1.09,z=1.048)
     for x in (5.708,6.625,7.542):
         c.sconce(F,x,6.17,180,1.428,"brass",.242)
     F.put(c.blind,5.341,6.196,180,.758,.337,z=2.39)
     F.put(b.toilet,5.219,6.17,180,foot=(-.21,0,.21,.735))
-    F.put(soaking_tub,8.477,5.619,0,foot=(-.847,-.398,.847,.493))
+    F.put(c.blind,8.479,6.193,180,1.397,.482,"wool",z=2.393)
+    F.put(soaking_tub,8.477,5.659,0,foot=(-.847,-.398,.847,.493))
+    for x in (5.674,7.574):
+        m.box(x-.009,6.155,.846,x+.009,6.189,2.498,"brass")
+    m.box(5.665,6.155,2.483,7.583,6.189,2.498,"brass")
+    F.put(c.art,9.394,5.566,90,.698,.831,"pine","smoked",phase=1.6,z=1.132)
     F.put(c.rug,6.618,4.871,0,1.432,.587,"wool","linen")
     # Heated brass ladder with an exposed valve and folded bath sheet.
     for x in (6.329,7.052):

@@ -2,7 +2,7 @@
   "oak": ["boards", "#d8b58a", 0.34, 0],
   "ink": ["lime", "#354e49", 0.4, 0],
   "sage": ["lime", "#90a38c", 0.27, 0],
-  "slate": ["tile", "#839597", 0.3, 0],
+  "slate": ["tile", "#b7b6a9", 0.3, 0],
   "blue": ["brickwork", "#487b89", 0.55, 0],
   "clay": ["brickwork", "#cc795a", 0.45, 0],
   "stone": ["mineral", "#fbf3de", 0.42, 0],
