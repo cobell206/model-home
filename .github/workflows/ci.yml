@@ -34,10 +34,13 @@ jobs:
           done
       - name: Check the demo in headless Chrome with software WebGL
         run: |
+          BROWSER_BIN=$(node --input-type=module -e 'import p from "puppeteer-core"; console.log(await p.executablePath("chrome"))')
+          test -x "$BROWSER_BIN"
+          export BROWSER_BIN
           export CHROME="$RUNNER_TEMP/browser"
           cat > "$CHROME" <<'SCRIPT'
           #!/bin/bash
-          exec "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --use-angle=swiftshader --enable-unsafe-swiftshader "$@"
+          exec "$BROWSER_BIN" --use-angle=swiftshader --enable-unsafe-swiftshader "$@"
           SCRIPT
           chmod +x "$CHROME"
           node tests/browser/interact.mjs projects/demo/build/site projects/demo/build/shots floors options finishes
