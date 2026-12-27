@@ -3,7 +3,7 @@ from math import sin, cos, pi
 from shapely.geometry import box
 from housekit import Floor, Room, Opening, finish
 
-from housekit import catalog_living as life
+from housekit import catalog_living as life, catalog_garden as plants
 from housekit import catalog_furniture as c, catalog_bath as bath, catalog_kitchen as k, option
 
 H = 2.68
@@ -280,19 +280,8 @@ def garden(F):
     m.box(.68,-1.4,2.44,3.46,0,2.57,"ink","top")
     for x in (1,3.14):
         m.box(x-.065,-1.15,0,x+.065,-1.02,2.44,"stone")
-    for x0,x1 in [(.103,.64),(3.51,9.5)]:
-        m.box(x0,-1.04,-.16,x1,-.62,.23,"hedge",flat=.8)
-        for i in range(round((x1-x0)/.48)):
-            x = x0+.24+i*.48
-            m.lathe([(.18,0),(.24,.14),(.22,.31),(.1,.41),(0,.43)],
-                    (x,-.83,.05),"leaf" if i%3 else "hedge",seg=9)
-    m.box(9.99,1,-.16,10.41,7.04,.42,"hedge",flat=.87)
-    m.box(-4.86,6.7,-.16,10.41,7.1,.43,"leaf",flat=.86)
-
-    # Staggered foliage, a picket screen and a jointed front walk.
-    for i in range(12):
-        x = 3.733+i*.493
-        F.put(c.plant,x,-.564,0,.564+.154*(i%3),"hedge",9,z=-.156)
+    planting(F)
+    # Picket screen.
     for i in range(45):
         x = -4.97+i*.342
         m.box(x,7.128,-.16,x+.315,7.169,1.197,"cedar")
@@ -300,9 +289,7 @@ def garden(F):
         x = -4.998+i*1.389
         m.box(x,7.04,-.16,x+.087,7.18,1.266,"smoked")
         m.box(x-.01,7.032,1.266,x+.097,7.189,1.299,"ink")
-    # A turned pair of porch planters and a cedar soffit.
-    for x in (.503,3.635):
-        F.put(c.plant,x,-1.329,0,1.041,"smoked",17,z=-.158)
+    # Cedar soffit.
     for j in range(21):
         x = .709+j*.131
         m.box(x,-1.371,2.418,x+.124,-.013,2.441,"cedar","top")
@@ -318,6 +305,49 @@ def garden(F):
         m.box(x,-.042,.61,x+.068,-.002,2.424,"base")
     for z in (.612,2.36):
         m.box(5.47,-.053,z,8.13,-.003,z+.068,"base")
+
+
+def planting(F):
+    """Step down from shrub borders to perennials along the walk."""
+    m = F.m
+    with m.at(z=-.16):
+        for bounds in [(-5.32,-4.56,-4.316,4.4),(-.25,-4.56,1.15,-3.194),
+                       (-.25,-1.785,.83,-.02),(9.81,.15,10.53,6.55),
+                       (-5.32,6.55,10.53,7.04)]:
+            plants.mulch_bed(m,list(box(*bounds).exterior.coords))
+        plants.mulch_bed(m,[(3.32,-.03),(9.78,-.03),(9.78,-2.78),(9.6,-3.19),
+                            (9.25,-3.47),(8.81,-3.57),(8.32,-3.5),(7.97,-3.26),
+                            (7.65,-2.82),(7.38,-2.28),(6.99,-1.94),(6.43,-1.8),
+                            (5.72,-1.82),(4.69,-2.06),(4.11,-2.11),(3.62,-1.98),
+                            (3.32,-1.68)])
+    # Keep each seed tied to a planting position so edits elsewhere leave it intact.
+    def grow(fn,x,y,size,**kw):
+        seed = round(100*x)*10000+round(100*y)+6000000
+        F.put(fn,x,y,seed%360,size,seed=seed,z=-.125,**kw)
+    F.put(plants.hedge,-5.23,6.8,0,15.68,.69,.37,seed=14,z=-.125)
+    F.put(plants.hedge,10.17,.24,90,6.21,.74,.49,seed=48,z=-.125)
+    grow(plants.serviceberry,8.76,-2.51,3.48)
+    for x,y,h in [(3.98,-.74,1.07),(5.95,-.68,.94),(7.81,-.68,1.06),
+                  (-4.86,-2.77,.88),(-4.85,1.74,.92)]:
+        grow(plants.hydrangea,x,y,h,bloom="blush" if x==5.95 or y>0 else "porcelain")
+    for x,y,r in [(4.86,-.72,.36),(6.96,-.67,.37),(8.88,-.71,.41),(.28,-.73,.38),
+                  (.16,-3.76,.35),(-4.81,-4.02,.37),(-4.83,-1.32,.39),
+                  (-4.79,.23,.33),(-4.86,3.32,.38)]:
+        grow(plants.boxwood,x,y,r)
+    for x,y,h in [(3.81,-1.53,.73),(5.38,-.78,.54),(7.43,-1.61,.71),
+                  (9.31,-1.36,.84),(.62,-3.94,.59),(-4.86,-3.45,.63),
+                  (-4.85,-1.98,.83),(-4.91,-.58,.78),(-4.81,1.02,.71),
+                  (-4.85,2.62,.91),(-4.83,4.02,.68)]:
+        grow(plants.fountain_grass,x,y,h)
+    for x,y,r in [(.29,-1.36,.29),(.59,-.27,.19),(.73,-3.49,.26),
+                  (4.39,-1.64,.31),(5.38,-1.44,.28),(6.48,-1.33,.3),
+                  (7.99,-1.91,.32),(8.3,-2.58,.33),(8.86,-2.99,.28),
+                  (9.26,-2.54,.32),(-4.61,-2.19,.21),(-4.68,.66,.23)]:
+        grow(plants.hosta,x,y,r)
+    for x,y,h in [(.61,-1.37,.47),(.26,-4.23,.43),(4.8,-1.51,.56),
+                  (5.89,-1.47,.48),(6.86,-1.43,.53),(7.91,-2.54,.59),
+                  (8.42,-3.07,.45),(-4.65,-1.76,.43),(-4.63,2.18,.49)]:
+        grow(plants.salvia,x,y,h)
 
 
 def driveway(F):
@@ -358,15 +388,6 @@ def driveway(F):
     # Nose faces the sidewalk. Use the same transform for the obstacle and body.
     F.put(vehicles.offroader,-2.182,-.906,174,colour="slate",rails=True,
           foot=vehicles.FOOT["offroader"])
-    for x,y,n in [(-4.733,-4.189,15),(.198,-4.174,2)]:
-        for i in range(n):
-            cy = y+.572*i
-            r = .268+.036*(i%3)
-            m.lathe([(.186,0),(r,.22),(.91*r,.371),(.63*r,.497),(0,.551)],
-                    (x,cy,-.16),"leaf" if i%3 else "hedge",seg=12)
-    for x,y,h in [(.753,-3.79,.736),(.677,-3.378,.48),(-4.85,-3.37,1.16),
-                  (-4.78,-1.76,.819),(-4.91,.633,1.261),(3.931,-2.404,1.431)]:
-        F.put(c.plant,x,y,0,h,"hedge",14,z=-.16)
     # A low retaining edge around the recessed beds.
     for x,y0,y1 in [(-4.316,-4.592,4.397),(-.296,-4.592,-3.194),(-.296,-1.785,-.006)]:
         m.box(x,y0,-.16,x+.046,y1,.018,"concrete")
