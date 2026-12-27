@@ -1345,6 +1345,23 @@ $('tab').addEventListener('click', () => openPanel(true)); $('shut').addEventLis
 const pins = $('pins'), chip = $('chip'), picker = $('picker'), changes = $('changes');
 let showPins = true, optionView = '', items = [], pixels, activePin, hoverGroups;
 try { showPins = localStorage.getItem(prefix+'.changes') !== 'off'; } catch { /* storage may be off */ }
+// Introduce the dots once, only when a choice is actually in view.
+let seenPins = false;
+try { seenPins = localStorage.getItem(prefix+'.pinsSeen') === 'yes'; } catch {}
+function introducePins() {
+  if (seenPins || !showPins || open || !pins.childElementCount) return;
+  seenPins = true;
+  try { localStorage.setItem(prefix+'.pinsSeen', 'yes'); } catch {}
+  const tip = coarse ? 'Tap a blue dot to try another option.' : 'Hover over a blue dot to see what you can change.';
+  hint(tip, 8000);
+  function dismiss() {
+    if ($('hint').textContent === tip) hint('');
+    removeEventListener('pointerdown', dismiss, true);
+    removeEventListener('keydown', dismiss, true);
+  }
+  addEventListener('pointerdown', dismiss, true);
+  addEventListener('keydown', dismiss, true);
+}
 changes.setAttribute('aria-pressed', showPins);
 changes.addEventListener('click', () => {
   showPins = !showPins;
@@ -1452,6 +1469,7 @@ function mapOptions() {
     b.addEventListener('pointerleave', leaveTarget);
     return b;
   }));
+  introducePins();
   if (focused) ([...pins.children].find(b => b.dataset.groups === focused) || canvas).focus({ preventScroll: true });
 }
 
