@@ -190,4 +190,4 @@ def island(m):
 | catalog_bath | heated_rail | Wall at bottom of ladder. Set width w, bars, metal and linen. Allow at least eight bars for the towel. |
 | catalog_bath | shower | Set flush=True to omit the curb and carry the glass and door hinge down to the floor. |
 
-Run `python -I -m unittest discover -s tests -v` after placing objects. The template placement test samples the centre of the lowest contact patch of each registered small builder and checks the actual world-space surface triangles within 5 mm. Build the support first, including any rugs. Check the edges, moving parts and hanging textiles visually as well.
+Run `python -I -m unittest discover -s tests -v` after placing objects. The template placement test samples the centre and four inset extremes of the lowest contact patch of each registered small builder and checks the actual world-space surface triangles within 5 mm. Folded clothing on crowned upholstery can lift away at the edges. Build the support first, including any rugs. Check the edges, moving parts and hanging textiles visually as well.
