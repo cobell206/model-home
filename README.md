@@ -6,6 +6,26 @@ Turn a measured floor plan into a furnished home you can walk through in a brows
 
 [Set up locally](docs/setup.md) · [Copy a template](docs/templates.md) · [Watch a room change](docs/images/condo-tour.mp4)
 
+## Quick start
+
+Follow [Install once](docs/setup.md#install-once) to set up the two Python environments and JavaScript dependencies. In the activated model environment at the repository root, try the small demo.
+
+```sh
+for step in build bake pack test serve; do
+  python -I -m housekit "$step" --project projects/demo || break
+done
+```
+
+Open [the local tour](http://127.0.0.1:8000/) and try Plan and Walk. Stop the server with Ctrl+C. For a guided modeling workflow, see the [Claude skill](.claude/skills/model-house/SKILL.md).
+
+## Limitations
+
+- Tested locally on macOS with Python 3.11. The viewer requires WebGL 2.
+- Measure rooms and calibrate plans or scans manually. Scan fusion requires separate tools.
+- Project files run Python code. Only open trusted projects.
+- CPU lighting runs one state at a time. Allow seconds for a small demo state and several minutes for a complete house, depending on hardware. Editing any part of `project.toml` invalidates the bake.
+- Serve the packed directory over HTTP. Static hosting exposes every included file to its visitors. [Review the site](docs/privacy.md) before sharing.
+
 ## What you can do
 
 - **Document a current home.** Trace the rooms in metres, record openings and ceiling heights, then check distances in Plan or step inside at your own eye level.

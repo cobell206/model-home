@@ -81,10 +81,14 @@ The command copies the registry, floor modules, palette and furniture sources. I
 3. Adapt `furniture.json`, the designs in `furniture/` and their walking footprints. Keep group IDs, active states and choice tags aligned with the floor code. The house kitchen changes geometry and clearance. Its bath changes only the tile material. The condo demonstrates geometry choices in a single state.
 4. Set colors in `mats/`. The examples use [procedural surfaces](asset-provenance.md). Review the [model contract](model-contract.md) and [privacy checklist](privacy.md) before adding anything personal.
 
-Build the copy before detailing it. For the house set `PROJECT=projects/my-house`.
+Build the copy before detailing it. Choose **one** assignment in your shell.
+
+- For the condo, run `PROJECT=projects/my-flat`.
+- For the house, run `PROJECT=projects/my-house`.
+
+Then run the same commands for either copy.
 
 ```sh
-PROJECT=projects/my-flat
 python -I -m housekit build --project "$PROJECT"
 python -I -m housekit bake --project "$PROJECT"
 python -I -m housekit pack --project "$PROJECT"
@@ -121,13 +125,19 @@ Each `[cameras.name]` table in `project.toml` selects a floor and state. Other s
 
 ### Capture the viewer
 
-After packing the templates, set the browser executable as in [setup](setup.md). The [capture script](../tests/browser/showcase.mjs) uses the tour’s test camera controls and real buttons. It answers browser requests from local staged files only. These commands regenerate the viewer images and a silent clip.
+After packing the templates, set the browser executable as in [setup](setup.md). The [capture script](../tests/browser/showcase.mjs) uses the tour’s test camera controls and real buttons. It answers browser requests from local staged files only. These commands replace the viewer screenshots in the gallery.
 
 ```sh
 node tests/browser/showcase.mjs projects/templates/house-2storey/build/site docs/images
 node tests/browser/showcase.mjs projects/templates/condo/build/site docs/images
-node tests/browser/showcase.mjs projects/templates/condo/build/site build/frames movie
-ffmpeg -framerate 20 -i build/frames/%04d.png -an -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart -bitexact -bsf:v 'filter_units=remove_types=6' docs/images/condo-tour.mp4
 ```
 
-Use an empty frame directory and a fresh output path to keep previous captures.
+The optional silent movie requires FFmpeg with the `libx264` encoder and `filter_units` bitstream filter. Each run creates a fresh frame directory and MP4 under `build/` and leaves the gallery clip in place.
+
+```sh
+mkdir -p build &&
+movie=$(mktemp -d build/movie.XXXXXX) &&
+node tests/browser/showcase.mjs projects/templates/condo/build/site "$movie/frames" movie &&
+ffmpeg -n -framerate 20 -i "$movie/frames/%04d.png" -an -c:v libx264 -crf 18 -pix_fmt yuv420p \
+  -movflags +faststart -bitexact -metadata:s:v:0 encoder= -bsf:v 'filter_units=remove_types=6' "$movie/condo-tour.mp4"
+```

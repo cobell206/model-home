@@ -14,7 +14,9 @@ cp .env.example .env
 . .venv/bin/activate
 ```
 
-Skip the copy if you already have a private configuration. The CLI reads simple `KEY=value` lines from the working directory's `.env`. Shell variables take precedence. Use absolute paths when working elsewhere. `BLENDER` points at the render environment's Python executable by default. A background renderer executable with bundled numerical modules is an alternate path. The separate interpreter is the tested route. Leave the numerical libraries in their respective environments. Set `HOUSEKIT_MODULES` to an existing node_modules directory to reuse local JS packages. The browser runner reads `CHROME` from the shell.
+Skip the copy if you already have a private configuration. The Python CLI reads simple `KEY=value` lines from the working directory's `.env`. Shell variables take precedence. Use absolute paths when working elsewhere. `BLENDER` points at the render environment's Python executable by default. A background renderer executable with bundled numerical modules is an alternate path. The separate interpreter is the tested route. Leave the numerical libraries in their respective environments.
+
+Node reads `CHROME` and `HOUSEKIT_MODULES` from the shell. Python's `.env` loader does not export them to other commands. Export the browser executable and, if reusing dependencies outside the checkout, the same `node_modules` directory used for packing.
 
 ## Build and view
 
@@ -47,6 +49,8 @@ In another activated shell at the root, set `CHROME` to the absolute browser exe
 ```sh
 python -I -m unittest discover -s tests -v
 export CHROME="/absolute/path/to/browser"
+# Optional when reusing dependencies
+# export HOUSEKIT_MODULES="/absolute/path/to/node_modules"
 node tests/browser/interact.mjs projects/demo/build/site projects/demo/build/shots
 ```
 

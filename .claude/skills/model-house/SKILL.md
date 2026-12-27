@@ -52,7 +52,8 @@ Set PROJECT to the copy. Keep its generated ID and empty inputs directory. Work 
 - Model stairs, voids, soffits and sloping ceilings explicitly. Set the storey elevations in the registry. Select floors independently. Block stair footprints and voids. Set safe eye positions and inspect `F.walk()` against `F.obst`.
 - Attach fixtures with `F.put`. Add lights with `F.light` or the project's light-only API. Check directional window portals, daylight orientation and room exposure. Avoid duplicate lights behind fittings.
 - Keep outward normals, shared edges and clean joins. Separate overlapping surfaces by at least a millimetre. Use the top layer for features hidden in cut view. Make a mirror one flat inward-facing reflective surface and put glazing on the glass layer.
-- Check one state build for invalid polygons, unmatched openings, non-unit normals, missing materials, triangle counts and disconnected walk areas. Use a small draft bake and inspect the site in Plan, Walk and 3D. Compare screenshots with evidence. Fix reversed faces, floating objects and blocked passages before final lighting.
+- Run `build` and inspect each state's walk-region count for unexpected disconnections. Check polygons, openings, normals, materials and triangle counts.
+- For a draft, record the original `[bake]` values in the private copy's `project.toml`. Try lowering `density` to 14 and `samples` to 12. Run the normal bake, pack and test commands. Bake processes all states and has no draft or single-state flag. Inspect Plan, Walk and 3D against the evidence. Fix reversed faces, floating objects and blocked passages. Restore the original settings and repeat bake, pack and test for final lighting.
 
 ## Furniture, options and finishes
 
