@@ -200,6 +200,13 @@ def test(p):
     print("Project and staged site passed")
 
 
+class FreshHandler(SimpleHTTPRequestHandler):
+    """Ask the browser to check every file again, so a rebuilt site shows on an ordinary reload."""
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
+
 def main():
     env()
     cli = argparse.ArgumentParser()
@@ -228,7 +235,7 @@ def main():
         site = Path(args.project).resolve()/"build"/"site"
         if not (site/"index.html").is_file():
             cli.error("Pack the site first")
-        with ThreadingHTTPServer(("127.0.0.1", args.port), partial(SimpleHTTPRequestHandler, directory=site)) as server:
+        with ThreadingHTTPServer(("127.0.0.1", args.port), partial(FreshHandler, directory=site)) as server:
             print(f"http://127.0.0.1:{server.server_port}/", flush=True)
             server.serve_forever()
     else:
