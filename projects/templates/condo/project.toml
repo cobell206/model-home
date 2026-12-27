@@ -16,3 +16,36 @@ id = "main"
 label = "Main"
 elevation = 0
 states = { current = "Today" }
+
+[cameras.living]
+floor = "main"
+state = "current"
+eye = [4.27, 6.01, 1.53]
+target = [7.66, 2.46, 1.08]
+fov = 60
+exposure = -0.6
+
+[cameras.bedroom]
+floor = "main"
+state = "current"
+eye = [3.65, 3.38, 1.46]
+target = [0.91, 4.82, 1.03]
+fov = 59
+exposure = -0.5
+
+[cameras.bath]
+floor = "main"
+state = "current"
+eye = [2.27, 0.31, 1.46]
+target = [1.29, 2.34, 1.26]
+fov = 60
+exposure = -0.1
+
+[cameras.balcony]
+floor = "main"
+state = "current"
+eye = [4.12, 6.75, 1.44]
+target = [6.98, 7.69, 1.02]
+fov = 58
+exposure = 1.1
+dusk = true

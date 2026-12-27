@@ -27,3 +27,36 @@ id = "upper"
 label = "Upper"
 elevation = 2.88
 states = { current = "Today", remodel = "Proposed" }
+
+[cameras.kitchen]
+floor = "lower"
+state = "remodel"
+eye = [4.21, 1.17, 1.5]
+target = [6.44, 5.24, 1.18]
+fov = 59
+exposure = -0.3
+
+[cameras.living]
+floor = "lower"
+state = "remodel"
+eye = [1.38, 1.82, 1.51]
+target = [2.99, 4.98, 0.94]
+fov = 60
+exposure = -0.2
+
+[cameras.bath]
+floor = "upper"
+state = "remodel"
+eye = [4.82, 3.65, 1.48]
+target = [7.27, 5.31, 1.12]
+fov = 59
+exposure = -0.6
+
+[cameras.front]
+floor = "lower"
+state = "current"
+eye = [-3.6, -13.4, 1.48]
+target = [2.04, 0.0, 2.93]
+fov = 59
+exposure = -1.0
+window_fill = false
