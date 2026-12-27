@@ -28,7 +28,6 @@ class Floor:
     NOBASE = ()   # wall finishes that run to the floor
     sun = False                                # True: daylight and sunshine come in
     def __init__(s, outline, rooms, openings, new=None, solids=(), cut=1.9, holes=None):
-        s.people = {}
         s.m = Model(cut); s.outline = outline; s.rooms = rooms; s.op = openings; s.new = new; s.holes = holes; s.obst = []; s.lights = []; s.portals = []; s.low = []; s.outside = []; s.doors = {}
         s.solids = list(solids)
         if holes is not None: s.obst.extend(polys(holes))

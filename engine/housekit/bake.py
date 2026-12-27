@@ -9,6 +9,34 @@ from .export import geometry_rows
 from .worker import tangent_axes
 
 
+def oidn(img, normal, lib):
+    """Filter linear light with surface normals as a guide."""
+    import ctypes as C
+    o = C.CDLL(str(lib))
+    o.oidnNewDevice.restype = C.c_void_p; o.oidnNewFilter.restype = C.c_void_p; o.oidnNewFilter.argtypes = [C.c_void_p, C.c_char_p]
+    for f in ('oidnCommitDevice', 'oidnCommitFilter', 'oidnExecuteFilter', 'oidnReleaseFilter', 'oidnReleaseDevice'): getattr(o, f).argtypes = [C.c_void_p]
+    o.oidnSetSharedFilterImage.argtypes = [C.c_void_p, C.c_char_p, C.c_void_p, C.c_int]+[C.c_size_t]*5
+    o.oidnGetDeviceError.argtypes = [C.c_void_p, C.POINTER(C.c_char_p)]
+    dev = o.oidnNewDevice(1); o.oidnCommitDevice(dev); flt = o.oidnNewFilter(dev, b'RT')
+    a = np.ascontiguousarray(img, np.float32); out = np.zeros_like(a); h, w = a.shape[:2]
+    o.oidnSetFilterBool.argtypes = [C.c_void_p, C.c_char_p, C.c_bool]; o.oidnSetFilterBool(flt, b'hdr', True)
+    nm = np.ascontiguousarray(normal, np.float32); flat = np.full_like(a, .7)
+    for name, arr in ((b'color', a), (b'albedo', flat), (b'normal', nm), (b'output', out)): o.oidnSetSharedFilterImage(flt, name, arr.ctypes.data, 3, w, h, 0, 0, 0)
+    o.oidnCommitFilter(flt); o.oidnExecuteFilter(flt); msg = C.c_char_p()
+    if o.oidnGetDeviceError(dev, C.byref(msg)): raise RuntimeError(f'OIDN: {msg.value}')
+    o.oidnReleaseFilter(flt); o.oidnReleaseDevice(dev); return out
+
+
+def denoiser():
+    # The optional rendering wheel bundles a CPU filter on some platforms.
+    exe = Path(os.environ.get("BLENDER", ".venv-render/bin/python")).absolute()
+    for root in exe.parent.parent.glob("lib/python*/site-packages/bpy/lib"):
+        for name in ("libOpenImageDenoise.dylib", "libOpenImageDenoise.so.2"):
+            if (root/name).is_file():
+                return root/name
+    return None
+
+
 def trace(work, state, **data):
     scene, result = work/"scene.npz", work/"light.npy"
     np.savez(scene, **data)
@@ -170,7 +198,7 @@ def bake(project, F, state, outdir, work):
     from PIL import Image
     T0 = time.time()
     rng = np.random.default_rng(1)
-    m, SUN, OPEN = F.m, F.sun, False
+    m, SUN = F.m, F.sun
     D = float(project.quality.get("density", 24))
     samples = vsamples = int(project.quality.get("samples", 32))
     if min(D, samples) <= 0: raise ValueError("Expected positive density and samples")
@@ -220,7 +248,7 @@ def bake(project, F, state, outdir, work):
         ok = shapely.contains_xy(a['whole'].buffer(.6/a['d']), S, T) if a['whole'].area < w*h*.995 else np.ones_like(S, bool)
         # The extra half texel around an irregular face may see the sun through
         # a ceiling or jamb. Fill from the room side, as for inset rectangle edges.
-        if not OPEN and a['whole'].area < w*h*.995:
+        if a['whole'].area < w*h*.995:
             inside = shapely.contains_xy(a['whole'].buffer(-.0035), S, T)
             j, i = np.nonzero(ok & ~inside)
             border.append((a['at'][1]+j)*W+a['at'][0]+i)
@@ -245,7 +273,6 @@ def bake(project, F, state, outdir, work):
     P, N = np.concatenate(TP).astype(np.float32), np.concatenate(TN).astype(np.float32); nR = len(P)
     OUT = ~shapely.contains_xy(shapely.Polygon(F.outline).buffer(-.001), P[:, 0], P[:, 1])   # surfaces that see the open sky directly
     for g in F.outside: OUT |= shapely.contains_xy(g.buffer(.003), P[:, 0], P[:, 1])
-    if OPEN: OUT[:] = True
     OUT = OUT.astype(np.float32)
     # ---- occluders
     layers = BakeLayers(F, charts, TI, VX, nR)
@@ -287,7 +314,7 @@ def bake(project, F, state, outdir, work):
             pick = np.flatnonzero(sample[part[:part.searchsorted(nT)]])
             light = trace(work, (state if not slot else f'{state}-{slot}')+suffix, pv=pv, pf=pf[faces], talb=talb[faces],
                           P=P[part], N=N[part], lights=np.array(F.lights, float).reshape(-1,6), portals=portals,
-                          nT=part.searchsorted(nT), sun=bool(SUN), opened=OPEN, warm=WARM,
+                          nT=part.searchsorted(nT), sun=bool(SUN), opened=False, warm=WARM,
                           daylight=daylight, solar=solar, pick=pick, dsamples=min(128,samples),
                           samples=samples, vsamples=vsamples)
             if light.shape != (len(part)+4*len(pick),3) or not np.isfinite(light).all() or light.max() <= 0:
@@ -313,14 +340,13 @@ def bake(project, F, state, outdir, work):
             d = (r*np.cos(ph))[..., None]*t1[:, None]+(r*np.sin(ph))[..., None]*t2[:, None]+np.sqrt(1-u1)[..., None]*n[:, None]
             ray = np.empty((q*n_rays, 6), np.float32); ray[:, :3] = np.repeat(P[j], n_rays, 0); ray[:, 3:] = d.reshape(-1, 3)
             yield j, ray, layers.cast(slot, ray)
-    if not OPEN:
-        for j, ray, hit in rays_from(np.nonzero(OUT > 0)[0], 48):
-            miss = hit['primitive_ids'].numpy() == o3d.t.geometry.RaycastingScene.INVALID_ID
+    for j, ray, hit in rays_from(np.nonzero(OUT > 0)[0], 48):
+        miss = hit['primitive_ids'].numpy() == o3d.t.geometry.RaycastingScene.INVALID_ID
 
-            h,w = daylight.shape[:2]
-            u = ((.5-np.arctan2(ray[:,4],ray[:,3])/(2*np.pi))*w).astype(int)%w
-            v = np.minimum(h-1,(np.arccos(np.clip(ray[:,5],-1,1))*h/np.pi).astype(int))
-            E[j] += (miss[:,None]*daylight[v,u]).reshape(len(j),48,3).mean(1)
+        h,w = daylight.shape[:2]
+        u = ((.5-np.arctan2(ray[:,4],ray[:,3])/(2*np.pi))*w).astype(int)%w
+        v = np.minimum(h-1,(np.arccos(np.clip(ray[:,5],-1,1))*h/np.pi).astype(int))
+        E[j] += (miss[:,None]*daylight[v,u]).reshape(len(j),48,3).mean(1)
 
     # ---- texels that lie inside a solid or flat against something: their value is not real, fill them from around
     buried = np.zeros(nT, bool)
@@ -328,14 +354,32 @@ def bake(project, F, state, outdir, work):
         t = hit['t_hit'].numpy(); pid = hit['primitive_ids'].numpy(); ok = pid != o3d.t.geometry.RaycastingScene.INVALID_ID; back = np.zeros(len(t), bool)
         back[ok] = np.einsum('ij,ij->i', fn[pid[ok].astype(np.int64)], ray[ok, 3:]) > 0
         covered = (t < .012).reshape(len(j), 12).mean(1) > .9; inside = (back & (t < .25)).reshape(len(j), 12).mean(1) > .55
-        buried[j] = covered | (inside & (not OPEN))
+        buried[j] = covered | (inside)
     if border:
         outside = np.zeros(W*H, bool)
         outside[np.concatenate(border)] = True
         buried |= outside[TI]
     print(f'  buried or edge texels {buried.sum()} of {nT}', flush=True)
 
-    # Filter each chart independently below. No external denoiser required.
+    denoised = False
+    if lib := denoiser():
+        print("  HDR filter enabled")
+        img = np.zeros((H*W, 3), np.float32); have = np.zeros(H*W, bool); img[TI] = E[:nT]; have[TI[~buried]] = True
+        img = img.reshape(H, W, 3); have = have.reshape(H, W)
+        for a in charts:
+            x, y = a['at']; nx, ny = a['n2']; c = slice(y, y+ny), slice(x, x+nx); k = have[c]
+            if k.all() or not k.any(): continue
+            ii = distance_transform_edt(~k, return_distances=False, return_indices=True); img[c] = img[c][ii[0], ii[1]]
+        occ = np.zeros(H*W, bool); occ[TI] = True; occ = occ.reshape(H, W)
+        ii = distance_transform_edt(~occ, return_distances=False, return_indices=True); img = img[ii[0], ii[1]]
+        nimg = np.zeros((H*W, 3), np.float32); nimg[TI] = N[:nT]; nimg = nimg.reshape(H, W, 3)[ii[0], ii[1]]
+        try:
+            E[:nT] = np.maximum(oidn(img, nimg, lib).reshape(-1, 3)[TI], 0)
+            denoised = True
+        except (OSError, AttributeError, RuntimeError) as exc:
+            print("  Using chart filter only", exc)
+        del img, nimg, ii, occ, have
+
     start = 0
     for a, n_ in zip(charts, counts): a['ix'] = np.arange(start, start+n_); start += n_
 
@@ -352,7 +396,7 @@ def bake(project, F, state, outdir, work):
     # Wide lofts have a fan of long triangles across the cap. A single
     # noisy sample at the rim can shade a whole wedge. Smooth over a
     # wider patch on that same mesh, respecting creases and opposite sides.
-    for a in VX if not OPEN else []:
+    for a in VX:
         if 'r' not in a or a['c'] is not None: continue
         p, n = a['p'], a['n']
         if len(p) < 25 or np.sort(np.ptp(p, axis=0))[-2] < .30: continue
@@ -366,7 +410,7 @@ def bake(project, F, state, outdir, work):
         light[:] = (.1*light+(w[..., None]*light[j]).sum(1))/(.1+w.sum(1)[:, None])
     print(f'  light ready {time.time()-T0:.0f}s', flush=True)
 
-    for a in VX if not OPEN else []:
+    for a in VX:
         if 'r' in a and a['c'] is not None: q = slice(a['r'][0], a['r'][0]+a['r'][1]); e = E[q]; l_ = e.mean(1); hi = np.percentile(l_, 80); e[:] = .2 if hi < .05 else e; bad = l_ < .22*hi; e[bad] = e[~bad].mean(0)*.6 if (~bad).any() else e[bad]
     # long strips have light only at their ends: an end that touches something else must not blacken the whole length
     for a in VX:
@@ -381,14 +425,14 @@ def bake(project, F, state, outdir, work):
     for a in VX:
         if 'r' not in a or a['c'] is None: continue
         q = slice(a['r'][0], a['r'][0]+a['r'][1])
-        if a['thin'] and not OPEN: l_ = E[q].mean(1); E[q] *= np.minimum(1, top_/np.maximum(l_, 1e-6))[:, None]
+        if a['thin']: l_ = E[q].mean(1); E[q] *= np.minimum(1, top_/np.maximum(l_, 1e-6))[:, None]
         if a['par']:
             for i, v in enumerate(np.round(a['p'], 3)): weld.setdefault((a['par'], *v.tolist()), []).append(a['r'][0]+i)
     for ix in weld.values():
         if len(ix) > 1: E[ix] = E[ix].mean(0)
-    if not OPEN: face_out(F, E, charts, VX, P, N)
+    face_out(F, E, charts, VX, P, N)
     # ---- filter inside each chart, grow edges
-    hid = np.nonzero((E[:nT].max(1) < .012) & (P[:nT, 2] < 2.0) & (not OPEN))[0]                    # only where the thing in front is not drawn when the walls are cut
+    hid = np.nonzero((E[:nT].max(1) < .012) & (P[:nT, 2] < 2.0))[0]                    # only where the thing in front is not drawn when the walls are cut
     hid = layers.hidden_by_top(P, N, hid)
     known = np.zeros(H*W, bool); known[TI[~buried]] = True; known[TI[hid]] = False; print(f'  uncovered texels {len(hid)}  thin cap {top_:.2f}')
     def fill(f, k):
@@ -417,15 +461,14 @@ def bake(project, F, state, outdir, work):
             g = np.maximum(gaussian_filter(k, sigma), 1e-6)
             return gaussian_filter(s*k, sigma)/g
         light = raw[c]
-        f = np.stack([blur(v, .62) for v in light.transpose(2,0,1)], axis=-1)
-        if not OPEN:
-            radius = max(1.2, .027*a['d'])
-            guide = blur(f.mean(2), 1.1)
-            mu = blur(guide, radius)
-            variance = np.maximum(0., blur(guide**2, radius)-mu**2)
-            weight = 1/(1+(variance/(.006+.08*mu)**2)**2)
-            for v in f.transpose(2,0,1):
-                v += weight*(blur(v, radius)-v)
+        f = np.stack([blur(v, .62 if denoised else 1.05) for v in light.transpose(2,0,1)], axis=-1)
+        radius = max(1.2 if denoised else 2.1, .027*a['d'])
+        guide = blur(f.mean(2), 1.1)
+        mu = blur(guide, radius)
+        variance = np.maximum(0., blur(guide**2, radius)-mu**2)
+        weight = 1/(1+(variance/(.006+.08*mu)**2)**2)
+        for v in f.transpose(2,0,1):
+            v += weight*(blur(v, radius)-v)
         if not k.all(): f = fill(f, k)
         res[c] = f
     fl = np.concatenate([raw[a['at'][1]:a['at'][1]+a['n2'][1], a['at'][0]:a['at'][0]+a['n2'][0]].reshape(-1, 3) for a in charts if a.get('drape') or a['n'][2] > .9]).mean(1); fl = fl[fl > 0]
@@ -439,10 +482,10 @@ def bake(project, F, state, outdir, work):
     geometry = outdir/f'{state}.json'
     Image.fromarray(lm8).save(atlas.with_suffix('.part'), format='WEBP', lossless=True, quality=60, method=4)
     # ---- export, one group per layer + texture
-    far = max(float(np.abs(np.asarray(a['pos'])).max()) for a in [*m.faces, *m.meshes]); POS = max(.001 if OPEN else .0005, np.ceil(far/32700*1e5)/1e5)        # metres per position step; 16 bits must reach the farthest twig
+    far = max(float(np.abs(np.asarray(a['pos'])).max()) for a in [*m.faces, *m.meshes]); POS = max(.0005, np.ceil(far/32700*1e5)/1e5)        # metres per position step; 16 bits must reach the farthest twig
     # what a camera would do in each room: brighten its walls and ceiling to the same level and take out about half of the lamps' warm cast
     def camera(ok):
-        if OPEN or ok.sum() < 40: return None
+        if ok.sum() < 40: return None
         e = E[:nT][ok]; e = e[e.max(1) > .004]
         if len(e) < 40: return None
         g = np.median(e, 0); w = (g.mean()/g)**.55; w /= w@[.2126, .7152, .0722]; return round(float(np.clip(.43/np.median(e.mean(1)), .62, 2.3)), 3), w.astype(float).round(4).tolist()
@@ -452,14 +495,12 @@ def bake(project, F, state, outdir, work):
     recs = geometry_rows(lm, VX, E, POS, W, H, enc, mt)
     mirrors = [dict(o=np.round(a['o']+a['u']*a['v2'][:, 0].min()+a['v']*a['v2'][:, 1].min(), 4).tolist(), u=np.round(a['u'], 4).tolist(), v=np.round(a['v'], 4).tolist(), w=round(float(np.ptp(a['v2'][:, 0])), 4), h=round(float(np.ptp(a['v2'][:, 1])), 4)) for a in m.faces if a['mat'] == 'mirror' and np.ptp(a['v2'], 0).min() > .12 and a['poly'].area > .93*np.prod(np.ptp(a['v2'], 0))]      # flat rectangular ones; round ones keep the room's reflection
     hf = None
-    if OPEN: d_ = .1; bx = F.bounds; nx, ny = int((bx[2]-bx[0])/d_)+1, int((bx[3]-bx[1])/d_)+1; hf = dict(x0=bx[0], y0=bx[1], d=d_, nx=nx, ny=ny, z=[int(round(100*F.height(bx[0]+i*d_, bx[1]+j*d_))) for j in range(ny) for i in range(nx)])
     cf = None
-    if not OPEN:      # ceiling height over the floor, for headroom and for ducking under slopes and beams
-        up_ = [a for a in [*m.faces, *m.meshes] if 'ceil' in a['mat'] and np.asarray(a['n']).reshape(-1, 3)[:, 2].min() < -.3]; q_ = o3d.t.geometry.RaycastingScene(nthreads=4)
-        for a in up_: q_.add_triangles(o3d.core.Tensor(np.asarray(a['pos'], np.float32)), o3d.core.Tensor(np.asarray(a['f'], np.uint32)))
-        lo_, hi_ = np.array(F.outline).min(0), np.array(F.outline).max(0); nx, ny = (np.ceil((hi_-lo_)/.1)+1).astype(int); X_, Y_ = np.meshgrid(lo_[0]+.1*np.arange(nx), lo_[1]+.1*np.arange(ny)); r_ = np.zeros((X_.size, 6), np.float32); r_[:, 0] = X_.ravel()+1e-4; r_[:, 1] = Y_.ravel()+1e-4; r_[:, 2] = .4; r_[:, 5] = 1
-        t_ = q_.cast_rays(o3d.core.Tensor(r_))['t_hit'].numpy(); cf = dict(x0=round(float(lo_[0]), 3), y0=round(float(lo_[1]), 3), d=.1, nx=int(nx), ny=int(ny), z=np.where(np.isfinite(t_), np.round((np.where(np.isfinite(t_), t_, 0)+.4)*100), 0).astype(int).tolist())
-    meta = dict(layer='meta', scale=SCALE, q=POS, nb=16, mirrors=mirrors, hf=hf, cf=cf, outline=np.round(F.outline, 3).tolist(), rooms=[dict(name=r.name, at=r.label, dims=r.dims, h=r.h, poly=np.round(r.pts, 3).tolist()) for r in F.rooms if r.show and r.label], heights=[dict(poly=np.round(r.pts, 3).tolist(), h=r.h, **(dict(ev=c[0], wb=c[1]) if c else {})) for r, c in zip(F.rooms, CAM)], low=F.low, walk=F.walk(), people=F.people, eye=F.eye, ev=whole[0], wb=whole[1], frame=getattr(F, 'frame', None),
+    up_ = [a for a in [*m.faces, *m.meshes] if 'ceil' in a['mat'] and np.asarray(a['n']).reshape(-1, 3)[:, 2].min() < -.3]; q_ = o3d.t.geometry.RaycastingScene(nthreads=4)
+    for a in up_: q_.add_triangles(o3d.core.Tensor(np.asarray(a['pos'], np.float32)), o3d.core.Tensor(np.asarray(a['f'], np.uint32)))
+    lo_, hi_ = np.array(F.outline).min(0), np.array(F.outline).max(0); nx, ny = (np.ceil((hi_-lo_)/.1)+1).astype(int); X_, Y_ = np.meshgrid(lo_[0]+.1*np.arange(nx), lo_[1]+.1*np.arange(ny)); r_ = np.zeros((X_.size, 6), np.float32); r_[:, 0] = X_.ravel()+1e-4; r_[:, 1] = Y_.ravel()+1e-4; r_[:, 2] = .4; r_[:, 5] = 1
+    t_ = q_.cast_rays(o3d.core.Tensor(r_))['t_hit'].numpy(); cf = dict(x0=round(float(lo_[0]), 3), y0=round(float(lo_[1]), 3), d=.1, nx=int(nx), ny=int(ny), z=np.where(np.isfinite(t_), np.round((np.where(np.isfinite(t_), t_, 0)+.4)*100), 0).astype(int).tolist())
+    meta = dict(layer='meta', scale=SCALE, q=POS, nb=16, mirrors=mirrors, hf=hf, cf=cf, outline=np.round(F.outline, 3).tolist(), rooms=[dict(name=r.name, at=r.label, dims=r.dims, h=r.h, poly=np.round(r.pts, 3).tolist()) for r in F.rooms if r.show and r.label], heights=[dict(poly=np.round(r.pts, 3).tolist(), h=r.h, **(dict(ev=c[0], wb=c[1]) if c else {})) for r, c in zip(F.rooms, CAM)], low=F.low, walk=F.walk(), eye=F.eye, ev=whole[0], wb=whole[1], frame=getattr(F, 'frame', None),
         walls=[np.round(np.array(q.coords)[:-1], 3).tolist() for p in floors.polys(F.W) for q in [p.exterior, *p.interiors]], bounds=np.round(np.r_[np.array(F.outline).min(0), np.array(F.outline).max(0)], 3).tolist())
     meta.update(directional=True, cut=m.cut)
     if getattr(F, 'options', None): meta.update(options=F.options, optFoot=F.optFoot)

@@ -25,7 +25,7 @@ def digest(p):
     h = hashlib.sha256()
     for pattern in ("project.toml", "furniture.json", "floors/*.py", "furniture/*.py", "mats/*.json"):
         for f in sorted(p.root.glob(pattern)):
-            h.update(f.name.encode())
+            h.update(f.relative_to(p.root).as_posix().encode())
             h.update(f.read_bytes())
     return h.hexdigest()
 
@@ -105,9 +105,17 @@ def stage(p):
         files = {f.name:f.stat().st_size for f in sorted(data.iterdir())}
         (data/"manifest.json").write_text(json.dumps(dict(p.manifest, files=files), allow_nan=False))
         site = p.build/"site"
+        previous = Path(tmp)/"previous"
         if site.exists():
-            site.rename(Path(tmp)/"previous")
-        root.rename(site)
+            if site.is_symlink() or not (site/"data"/"manifest.json").is_file():
+                raise ValueError("Refusing to replace an unrecognized site directory")
+            site.rename(previous)
+        try:
+            root.rename(site)
+        except OSError:
+            if previous.exists():
+                previous.rename(site)
+            raise
     print(site)
 
 
@@ -122,6 +130,10 @@ def test(p):
         raise ValueError("Staged file list or size mismatch")
     for key in p.states:
         rows = json.loads((data/(key+".json")).read_text())
+        baked = p.build/"baked"
+        for suffix in (".json", "-dir.webp", "-light.webp", "-shade.json"):
+            if (data/(key+suffix)).read_bytes() != (baked/(key+suffix)).read_bytes():
+                raise ValueError(f"Stale asset {key}{suffix}")
         if unpack(data/(key+".pack.json")) != rows:
             raise ValueError(f"Stale pack for {key}")
     print("Project and staged data passed")

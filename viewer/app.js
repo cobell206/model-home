@@ -53,7 +53,8 @@ function toggleDoor(id) {
   if (d.pair) { if (d.kind === 'swing') set(d.pair, to); else if (to) set(d.pair, 0); }   // double doors move together; a sliding door's partner gets out of its way
   for (const i in meta.doors) if (!to && meta.doors[i].behind?.includes(id) && doorWants(meta, i) > .02) set(i, 0);   // an appliance door shuts with the closet in front of it
   if (to) for (const b of d.behind || []) if (doorWants(meta, b) <= .02) set(b, 1);                                      // and the closet opens to let it out
-  if (still) stepDoors(Infinity); redraw();
+  if (still) stepDoors(Infinity);
+  redraw();
 }
 function stepDoors(t) {
   if (!doorsMoving()) return false;
@@ -75,6 +76,7 @@ const S = {mode:config.mode, eye:config.eyes[0], measuring:false, people:false};
 const ready = new Map(), keys = new Set();
 const scene = new T.Scene(), canvas = $('view'), mouse = new T.Vector2(), ray = new T.Raycaster();
 const renderer = new T.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.localClippingEnabled=true;
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const sky = await new T.TextureLoader().loadAsync('data/daylight.webp');
 sky.mapping = T.EquirectangularReflectionMapping;
@@ -109,6 +111,9 @@ function sync() {
   for (const b of $('floor').children) pressed(b,b.dataset.v===floor.id);
   for (const m of cur.meshes) {
     const layer=m.userData.layer;
+    if (layer==='glass') {
+      m.material.clippingPlanes=walk?[]:[new T.Plane(new T.Vector3(0,-1,0),cur.elevation+cur.meta.cut)];
+    }
     m.visible = chosen(cur,m) && (layer==='top'?walk:layer==='cap'?!walk:true);
   }
   $('people').hidden = !people || walk || !!scan;
@@ -213,7 +218,7 @@ function reset() {
   const center=W((x+X)/2,(y+Y)/2,cur.elevation+cur.meta.cut*.34);
   const aspect=innerWidth/innerHeight, plan=S.mode==='plan', walk=S.mode==='walk';
   const size=Math.max((w+(plan?0:d*.26))/aspect,d+(plan?0:w*.2));
-  const half=size*(innerWidth<640?.57:.66);
+  const half=size*(innerWidth<640 ? .57 : .69);
   renderer.setSize(innerWidth,innerHeight,false);
   orbit?.dispose();
   cam=plan ? new T.OrthographicCamera(-half*aspect,half*aspect,half,-half,.01,500)
@@ -362,7 +367,10 @@ function frame(t) {
   const dt=Math.min(.045,(t-last)/1000);
   last=t;
   if (!cur || !(stepDoors(t)||dirty||keys.size)) return;
-  if (S.mode==='walk') walk(dt);
+  if (S.mode==='walk') {
+    if (!doorsMoving() && inDoor(cur.meta,eye.x,eye.y)) startWalk();
+    walk(dt);
+  }
   renderer.render(scene,cam);
   labels();
   dirty=false;

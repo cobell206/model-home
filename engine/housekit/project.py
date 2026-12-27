@@ -62,6 +62,8 @@ class Project:
                 self.scans[key] = self.root/"inputs"/(identifier(floor["scan"])+".glb")
                 level["scan"] = key+".glb"
             levels.append(level)
+        if not levels:
+            raise ValueError("A project needs at least one floor")
         for group, g in index(self.data.get("options", [])).items():
             if g["default"] not in index(g["choices"]):
                 raise ValueError(f"Missing default for {group}")
@@ -71,6 +73,8 @@ class Project:
         eyes = cfg.get("eyes", [1.6])
         if not eyes or not all(.4 <= h <= 2.4 for h in eyes):
             raise ValueError("Invalid eye heights")
+        if cfg.get("figures", False) and len(set(eyes)) < 2:
+            raise ValueError("Supply two eye levels for scale figures")
         self.manifest = dict(schema=1, id=identifier(cfg["id"]), title=cfg["title"],
                              floors=levels, sun=self.sun.tolist(), eyes=eyes,
                              figures=cfg.get("figures", False), dog=False,

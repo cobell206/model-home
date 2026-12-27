@@ -32,7 +32,8 @@ def build(state):
         m.box(.21,y-.015,z-.035,1.18,y+.25,z,"birch")
         if i%2 == 0:
             m.cyl((1.13,y+.05,z),.017,.83,"ink",seg=10,layer="base" if z < 1.1 else "top")
-    m.tube([(1.13,.70,1.01),(1.13,4.45,3.71)],.033,"ink",layer="top")
+    m.tube([(1.13,.70,1.01),(1.13,1.89,1.867)],.033,"ink")
+    m.tube([(1.13,1.89,1.867),(1.13,4.45,3.71)],.033,"ink",layer="top")
     F.block(0,0,0,.2,.65,1.2,4.65)
 
     # Two-seat sofa with separate cushions, a rug and a low table.
