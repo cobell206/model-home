@@ -633,29 +633,34 @@ def workstation(m,w=1.08,d=.678,z=.867,t=.054,stone="marble",metal="gilt",prep=F
                 m.cyl((0,0,.298+.006*i),.016,.003,"graphite",seg=10)
 
 
-def waterfall_island(m,w=2.57,d=1.04,stone="marble",wood="pine",metal="gilt",seats=4):
-    """Prep station, fluted knee space and stools. Back of stools is at y=-.19."""
+def waterfall_island(m,w=2.57,d=1.04,stone="marble",wood="pine",metal="gilt",seats=4,
+                     prep=True,stagger=0,fruit=True):
+    """Prep station, fluted knee space and stools. Allow .19 + stagger behind the back edge."""
     from shapely.affinity import translate
     t,z = .074,.856
     bay = (w-2*t)/3
     for i in (-1,0,1):
         with m.at(i*bay,d-.658):
-            cabinet(m,bay-.006,.628,z,wood,metal,drawers=3 if i!=-1 else 0,basin=i==-1)
+            cabinet(m,bay-.006,.628,z,wood,metal,drawers=3 if i!=-1 else 0,basin=prep and i==-1)
     for s in (-1,1):
         x = s*(w-t)/2
         _box(m,x-t/2,.002,0,x+t/2,d-.002,z,stone)
     for x in np.arange(t+.016-w/2,w/2-t,.034):
         m.box(x-.011,d-.689,.015,x+.011,d-.655,z,wood)
-    with m.at(-bay,d-.495,z):
-        hole = sink(m,.421,.387,.18,"inox")
+    opening = None
+    if prep:
+        with m.at(-bay,d-.495,z):
+            opening = translate(sink(m,.421,.387,.18,"inox"),-bay,d-.495)
+        with m.at(-bay,d-.578,z+t):
+            faucet(m,metal,.341,.205)
     with m.at(0,0,z):
-        counter(m,w,d,t,stone,translate(hole,-bay,d-.495))
-    with m.at(-bay,d-.578,z+t):
-        faucet(m,metal,.341,.205)
-    with m.at(.229*w,.51*d,z+t):
-        c.bowl(m,.165,"smoked")
+        counter(m,w,d,t,stone,opening)
+    if fruit:
+        with m.at(.229*w,.51*d,z+t):
+            c.bowl(m,.165,"smoked")
     for i in range(seats):
-        with m.at((i-(seats-1)/2)*(w-2*t)/seats,-.19):
+        offset = stagger*((i*7+1)%5)/4
+        with m.at((i-(seats-1)/2)*(w-2*t)/seats,-.19-offset,0,(-1)**i*offset*44):
             c.stool(m,"smoked","canvas")
 
 
@@ -669,3 +674,22 @@ def task_strip(F,x,y,rot,w,z=1.51,power=.26):
         for i in range(n):
             pos = m.xf@[((i+.5)/n-.5)*w,0,-.041,1]
             F.lights.append((*pos[:3],power/n,1.45,.089))
+
+
+def induction(m,w=.766,d=.502):
+    """Low glass deck with four double-lined zones and touch indicators."""
+    c.slab(m,w,d,.01,"graphite",.012)
+    with m.at(0,.002,.01):
+        c.slab(m,w-.004,d-.004,.004,"screen",.011,.001)
+    for s in (-1,1):
+        for t in (-1,1):
+            r=.094+.013*s*t
+            for a in (r,r-.009):
+                m.lathe([(a-.002,0),(a,0),(a,.0015),(a-.002,.0015),(a-.002,0)],
+                        (s*w*.267,d*(.47+t*.216),.014),"metal",seg=32)
+    for i in range(8):
+        m.cyl(((i-3.5)*.019,d-.032,.014),.004,.002,"oat",seg=8)
+
+
+def backsplash(m,w,h,stone="marble",depth=.032):
+    m.box(-w/2,0,0,w/2,depth,h,stone)

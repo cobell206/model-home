@@ -4,6 +4,8 @@
 | --- | --- |
 | Garden house | Original two-storey demo adapted locally. The dining set, wall removal, garden, porch, study, roof and layout variants use procedural geometry. |
 | Fitted kitchen, suite and yard | Original procedural casework, equipment, bath fittings, firebox, paving and carport. The vehicle uses the local procedural vehicle module. No imported imagery. |
+| Household objects and textiles | Original local geometry in catalog_living and catalog_furniture. Profile sweeps, folded sections, coloured volumes and generated leaves use the existing procedural finishes. Stationery and book covers have no text. The repository licensing decision applies. |
+| Apartment fittings and patio | Original local induction deck, stone panels, heated rail, lighting, planters, reel and bicycle. Built with the existing geometry tools and local material palette. No external source files or attribution requirements were added. |
 | Condo | Invented dimensions, furniture, cushions, plants, geometric wall decoration and skyline built from local primitives. The skyline uses two rows of tinted planes over the generated sky. |
 | Template materials | Original color values in each project’s mats directory plus the built-in palette. Procedural textures and relief use the generators in engine/housekit/textures.py. |
 | Demo geometry, palette and furniture | Invented for this repository. Distribution depends on the owner's pending license choice. |

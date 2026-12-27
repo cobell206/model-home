@@ -213,21 +213,23 @@ def side_table(m,w=.46,h=.52,wood="smoked"):
     table(m,w,None,h,wood)
 
 
-def dining(F,x,y,r=.59,wood="smoked",fabric="canvas",angle=0):
+def dining(F,x,y,r=.59,wood="smoked",fabric="canvas",angle=0,centre=True,stagger=0):
     """Set four places around a pedestal with a shallow fruit bowl."""
     m = F.m
     F.put(table,x,y,0,2*r,wood=wood,foot=(-r,-r,r,r))
-    F.put(bowl,x,y,0,z=.76)
+    if centre:
+        F.put(bowl,x,y,0,z=.76)
     for a in range(angle,360+angle,90):
+        back = r+.315+stagger*sin(a*.17)
         with m.at(x,y,0,a):
-            with m.at(0,r+.315,0,180):
+            with m.at(0,back,0,180):
                 chair(m,wood=wood,fabric=fabric)
             with m.at(0,r-.15,.76):
                 m.lathe([(0,0),(.065,0),(.12,.014),(.118,.018),(.07,.008),(0,.008)],
                         (0,0,0),"china",seg=24)
                 m.box(-.151,-.077,0,-.142,.081,.005,"alloy")
                 m.box(.137,-.074,0,.182,.084,.009,fabric)
-        F.block(x,y,a,-.24,r-.205,.24,r+.315)
+        F.block(x,y,a,-.24,back-.52,.24,back)
 
 
 def desk(m,w=1.4,d=.6,h=.75,wood="smoked"):
@@ -335,6 +337,34 @@ def throw(m,w=1.7,d=.52,drop=.22,fabric="cinnamon"):
         m.tube([r[k] for r in rings],.003,"canvas",6)
 
 
+def coverlet(m,w=1.7,d=2.16,cloth="cinnamon",braid="canvas"):
+    """Doubled blanket following the duvet crown, with longer fall to the right."""
+    a=w/2+.048
+    # Sweep the folded section across the bed, then turn it down both sides.
+    rings=[]
+    for u in np.linspace(-1,1,81):
+        side=1 if u>0 else -1
+        turn=min(1,max(0,(abs(u)-.72)/.13))*pi/2
+        fall=max(0,(abs(u)-.85)/.15)
+        x=side*((a-.078)*min(1,abs(u)/.72)+.089*sin(turn)+.018*fall)
+        y=d-.688+.062*u+.017*sin(8*u)
+        z=.558+.089*cos(turn)-(.218+.043*side)*fall
+        z+=.021*max(0,1-(x/a)**2)
+        depth=.472+.039*cos(5*u)
+        ring=[]
+        for v,t in [(0,.008),(.013,0),(.16,0),(.32,0),(depth-.009,0),
+                    (depth,.009),(depth,.029),(depth-.012,.042),
+                    (depth-.08,.042),(depth-.09,.062),(depth-.12,.067),
+                    (.09,.063),(.009,.057),(0,.04)]:
+            ripple=.005*sin(26*v+u*8)+(.006+.006*fall)*sin(23*u+6*v)
+            height=t+ripple
+            ring.append((x+side*height*sin(turn),y+v,z+height*cos(turn)))
+        rings.append(ring)
+    m.loft(rings,cloth,crease=68)
+    for j in (6,9,10):
+        m.tube([ring[j] for ring in rings],.0035,braid,6)
+
+
 def duvet(m,w=1.7,d=2.16,linen="canvas"):
     """Crowned duvet with a flared, rippled hem around the rails."""
     a = w/2+.048
@@ -350,7 +380,7 @@ def duvet(m,w=1.7,d=2.16,linen="canvas"):
     m.sdf(field,(-a-.06,.54,.23),(a+.06,d+.106,.724),linen,h=.027,faces=1960)
 
 
-def bed(m,w=1.7,d=2.16,wood="smoked",linen="canvas",accent="cinnamon",head="indigo"):
+def bed(m,w=1.7,d=2.16,wood="smoked",linen="canvas",accent="cinnamon",head="indigo",braid=None):
     a = w/2
     m.box(.09-a,.1,.003,a-.09,d-.1,.215,wood)
     with m.at(0,.02,.19):
@@ -370,8 +400,11 @@ def bed(m,w=1.7,d=2.16,wood="smoked",linen="canvas",accent="cinnamon",head="indi
         pad(m,.55,.16,.237,accent,.058,11,.047)
     with m.at(0,.725,.626):
         pad(m,w+.087,.24,.066,"canvas",.032)
-    with m.at(0,d-.725,.652):
-        throw(m,w+.142,.464,.237,accent)
+    if braid:
+        coverlet(m,w,d,accent,braid)
+    else:
+        with m.at(0,d-.725,.652):
+            throw(m,w+.142,.464,.237,accent)
 
 
 def books(m,count=6,vertical=True):
@@ -399,8 +432,8 @@ def bowl(m,r=.148,mat="oat",fruit=True):
             a = i*2*pi/5
             x,y = r*.465*cos(a),r*.465*sin(a)
             m.lathe([(r*.245*cos(t),r*.26*sin(t)) for t in np.linspace(-pi/2,pi/2,8)],
-                    (x,y,.42*r),"ochre" if i%2 else "olive",seg=12)
-            m.tube([(x,y,.65*r),(x+.006,y,.74*r)],.002,"smoked",5)
+                    (x,y,.38*r),"ochre" if i%2 else "olive",seg=12)
+            m.tube([(x,y,.60*r),(x+.006,y,.69*r)],.002,"smoked",5)
 
 
 def plant(m,h=.76,pot="oat",leaves=13):
@@ -488,15 +521,20 @@ def lamp(m,h=.465,base="smoked",shade="canvas"):
     m.cyl((0,0,.989*h),.237*h,.008,"glow")
 
 
-def pendant(F,x,y,ceiling=2.7,z=1.93,r=.18,metal="gilt",power=.72):
+def pendant(F,x,y,ceiling=2.7,z=1.93,r=.18,metal="gilt",power=.72,opal=False):
     m = F.m
     with top(m):
         m.cyl((x,y,ceiling-.028),.06,.028,metal)
         m.cyl((x,y,z+r),.006,ceiling-z-r,"graphite",seg=8)
         m.lathe([(a*r,b*r) for a,b in [(1,0),(.985,.12),(.91,.34),(.76,.53),
                 (.37,.74),(.144,.81),(.14,1.08),(0,1.08)]],(x,y,z),metal)
-        m.cyl((x,y,z),r*.997,.017,"glow",seg=32)
-    F.lights.append((x,y,z-.021,power,1.25,r*.6))
+        if opal:
+            m.lathe([(r*a,r*b) for a,b in [(0,-.65),(.28,-.602),(.51,-.422),(.64,-.23),
+                     (.671,0),(.653,.085)]],(x,y,z),"glow",seg=28,crease=64)
+            m.cyl((x,y,z-.007),r,.012,metal,seg=32,bev=.003)
+        else:
+            m.cyl((x,y,z),r*.997,.017,"glow",seg=32)
+    F.lights.append((x,y,z-.021-(r*.65 if opal else 0),power,1.25,r*.6))
 
 
 def sconce(F,x,y,rot,z=1.79,metal="gilt",power=.37):

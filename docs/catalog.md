@@ -58,7 +58,7 @@ Import `housekit.catalog_furniture`. Most functions take `m`. The functions mark
 
 ## Kitchens
 
-Import `housekit.catalog_kitchen`. Appliance anchors sit on the supporting floor, counter or shelf. For a wall run leave at least 4.32 m width, 80 cm depth including handles and 2.51 m height. The [condo](../projects/templates/condo/floors/main.py) shows the slab style and the [house](../projects/templates/house-2storey/floors/lower.py) shows framed fronts. For a tighter space, compose the individual modules.
+Import `housekit.catalog_kitchen`. Appliance anchors sit on the supporting floor, counter or shelf. For a wall run leave at least 4.32 m width, 80 cm depth including handles and 2.51 m height. The [condo](../projects/templates/condo/floors/main.py) combines integrated columns with induction cooking and the [house](../projects/templates/house-2storey/floors/lower.py) shows framed fronts. For a tighter space, compose the individual modules.
 
 | Builder | Use |
 | --- | --- |
@@ -129,3 +129,65 @@ def park(F,x,y,yaw,grade):
     F.put(vehicles.offroader,x,y,yaw,z=grade,colour="slate",rails=True,
           foot=vehicles.FOOT["offroader"])
 ```
+
+## Daily life
+
+Import `housekit.catalog_living`. Pass the model as the first argument or use `F.put`. A surface anchor means the bottom touches the supplied height. For objects with a back edge, place the centre of that edge and allow depth in local +Y. Keep small objects in the same option as their support. For example, this places the board on an island only when that island is present.
+
+```python
+from housekit import catalog_living as life, catalog_kitchen as k
+
+def island(m):
+    k.waterfall_island(m, stagger=.12)
+    with m.at(.03, .43, .93, -12):
+        life.cutting_board(m)
+```
+
+| Builder | Anchor and adjustments |
+| --- | --- |
+| landing_shelf | Underside at the wall. A shallow ledge with blank envelopes, bowl and keys. Use w ≥ .50. |
+| garment | Wall hook height. A hanging coat with separate sleeves, lapels and buttons. Set length, cloth and belt=True for a robe. |
+| tote | Wall hook height. Shoulder straps in strap finish and a soft cloth bag. |
+| boot_tray | Back edge. Two pairs of low shoes with laces. Allow .316 depth and w ≥ .68. |
+| umbrella_stand | Floor centre. Two folded umbrellas with bent handles in a metal stand. |
+| vase | Surface centre. Set h, pottery and leaf for the turned vase and branching stems. Allow foliage up to .47 h to either side. |
+| candle | Surface centre. Separate pot, wax and wick. |
+| tumbler | Surface centre. A clear drinking glass with a narrow metal lip and foot. |
+| bottle | Surface centre. Choose h, body and metal. Use pump=True for soap. |
+| bar_cart | Floor at back edge. Two shelves on wheels with bottles, glasses and gallery rails. Use w ≥ .62 and allow .38 depth. |
+| cutting_board | Back edge. Handled knife with rivets and a shaped blade on a .262 deep wood board. Use w ≥ .40. |
+| dish_rack | Back edge. Set count for the number of upright plates between metal loops. |
+| citrus | Surface centre. Set fruit and pot for seven lemons in a shallow dish. Use r ≥ .16. |
+| salt_cellar | Surface centre. An open pot with a small scoop. |
+| runner | Middle of short edge. Set cloth, length and w. Place the centrepiece .006 above the tabletop. |
+| arm_throw | Top outside edge of an .18 wide arm, hanging down +X. Set d along the arm, drop, cloth and stripe. Rotate 180° for the other side. |
+| folded | Surface centre. A .076 high double fold with optional sleeves and neck when sweater=True. Set w, d and cloth. |
+| basket | Floor centre. Oval cane hamper with rolled throws or laundry=True for a stack of folded clothes. Set h, reed and cloth. |
+| speaker | Shelf at back edge. Two drivers and wood case. Depth .21 and height 1.62 w. |
+| reading_light | Floor centre. Floor lamp with bent metal stem, stone foot and shade. Place an emitter at local (0, .334, h − .24). |
+| pen_cup | Desk surface centre. A body finish and five differently coloured pens. |
+| pinboard | Wall at bottom centre. Set w ≥ .76, h ≥ .46 and wood for the framed board with pinned blank cards. |
+| toothbrushes | Vanity surface centre. Two brushes and a cup finish. |
+| bath_shelf | Wall at underside. A stone shelf with three bottles, w ≥ .34. |
+| detergent | Surface centre. Set body for a jug with a side handle and plain panel. |
+| airer | Wall at rail height. Two hanging items on an extendable rack of width w. |
+| mailbox | Wall at bottom centre. Covered slot, metal lid and lock. |
+| lights | Left end of a suspended string. Set span w, midspan drop and bulb count. Add room emitters below the cable. |
+| hose | Wall at spindle axis. Coiled pipe, reel and metal coupling. |
+| bicycle | Ground at axle midpoint. Diamond frame, spoked wheels and stand. Front wheel toward +X. Allow 1.78 by .55. |
+| herb_box | Back edge. Three clusters of herbs in a slatted planter. Allow .211 depth and w ≥ .60. |
+
+### Additional finishes and fixtures
+
+| Module | Builder | Placement and parameters |
+| --- | --- | --- |
+| catalog_furniture | coverlet | Bed frame origin. Supply the mattress w and bed d. The cloth follows the crowned duvet and folds back along the braid. Pass braid to bed to use this version. |
+| catalog_furniture | dining | Set centre=False to leave room for a runner or vase. Set stagger to vary the chair distances and their walk footprints. |
+| catalog_furniture | pendant | Use opal=True for a luminous rounded diffuser below the metal canopy. |
+| catalog_kitchen | induction | Back edge on worktop. Four zones on a glass deck. Default w .766, d .502. |
+| catalog_kitchen | backsplash | Back edge at worktop height. Set w, h, stone and depth. |
+| catalog_kitchen | waterfall_island | Set prep=False for a solid slab or fruit=False for an empty top. Add stagger to the .19 rear clearance and allow for the slight rotation of the stools. |
+| catalog_bath | heated_rail | Wall at bottom of ladder. Set width w, bars, metal and linen. Allow at least eight bars for the towel. |
+| catalog_bath | shower | Set flush=True to omit the curb and carry the glass and door hinge down to the floor. |
+
+Run `python -I -m unittest discover -s tests -v` after placing objects. The template placement test samples the centre of the lowest contact patch of each registered small builder and checks the actual world-space surface triangles within 5 mm. Build the support first, including any rugs. Check the edges, moving parts and hanging textiles visually as well.

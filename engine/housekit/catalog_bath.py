@@ -281,23 +281,25 @@ def _glass(m,w,h,metal):
         m.box(0,-.008,z,w,.008,z+.012,metal)
 
 
-def shower(F,key,x,y,rot,w=1.08,d=.95,tile="pooltile",metal="gilt"):
+def shower(F,key,x,y,rot,w=1.08,d=.95,tile="pooltile",metal="gilt",flush=False):
     """Corner enclosure. Tiled back and left (-X) return. Hinge at right."""
     m = F.m
     a = w/2
     with m.at(x,y,0,rot):
-        m.box(-a,0,0,a,d,.058,"marble")
-        m.box(-a,.001,.058,a,.024,2.418,tile)
-        m.box(-a,.024,.058,.022-a,d,2.418,tile)
-        m.box(.026-a,.025,.058,a-.025,d-.029,.063,tile)
-        m.box(-.183,.187,.063,.183,.231,.066,"inox")
+        rise = 0 if flush else .058
+        if rise:
+            m.box(-a,0,0,a,d,rise,"marble")
+        m.box(-a,.001,rise,a,.024,2.418,tile)
+        m.box(-a,.024,rise,.022-a,d,2.418,tile)
+        m.box(.026-a,.025,rise,a-.025,d-.029,rise+.003,tile)
+        m.box(-.183,.187,rise+.003,.183,.231,rise+.006,"inox")
         with m.at(0,.024):
             shower_valve(m,metal)
-        with m.at(a-.009,.024,.059,90):
+        with m.at(a-.009,.024,rise+.001,90):
             _glass(m,d-.047,2.026,metal)
-        with m.at(.021-a,d-.01,.059):
+        with m.at(.021-a,d-.01,rise+.001):
             _glass(m,w-.691,2.026,metal)
-        with m.at(a-.019,d-.01,.064,180):
+        with m.at(a-.019,d-.01,rise+.006,180):
             nf,nm = len(m.faces),len(m.meshes)
             _glass(m,.641,2.021,metal)
             for z in (.272,1.725):
@@ -307,7 +309,7 @@ def shower(F,key,x,y,rot,w=1.08,d=.95,tile="pooltile",metal="gilt"):
                     c.pull(m,0,.005,0,.292,metal,True,.01)
             parts = m.faces[nf:]+m.meshes[nm:]
             pivot = m.xf[:2,3].tolist()
-            F.glass_door(key,parts,pivot,rot+180,1,.641,2.021,.064)
+            F.glass_door(key,parts,pivot,rot+180,1,.641,2.021,rise+.006)
     F.block(x,y,rot,-a,0,a,d)
 
 
@@ -337,3 +339,16 @@ def tub(m,w=1.78,d=.84,h=.532,tile="pooltile",metal="gilt"):
     with m.at(a-.121,.151,h):
         m.cyl((0,0,0),.041,.15,"pine",bev=.009)
         m.cyl((0,0,.15),.024,.034,"gilt")
+
+
+def heated_rail(m,w=.52,metal="gilt",linen="canvas",bars=12):
+    """Wall anchor at bottom of ladder."""
+    for x in (-w/2,w/2):
+        m.cyl((x,.092,0),.017,.094*bars,metal,seg=12,bev=.003)
+        for z in (.084,.094*bars-.084):
+            m.cyl((x,0,z),.015,.092,metal,"y",10)
+            m.cyl((x,0,z),.032,.012,metal,"y",12)
+    for i in range(bars):
+        m.cyl((-w/2,.092,.094*(i+.5)),.011,w,metal,"x",10)
+    with m.at(-.028,.092,.094*(bars-1.5)):
+        towel(m,.717*w,.493,.011,linen)
