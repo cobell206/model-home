@@ -12,3 +12,7 @@ projects/*
 !projects/demo/inputs/.gitkeep
 .cache/
 .DS_Store
+!projects/templates/
+projects/templates/*
+!projects/templates/condo/
+!projects/templates/house-2storey/
