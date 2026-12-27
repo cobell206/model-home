@@ -13,6 +13,8 @@ dependencies = [
 ]
 
 [tool.setuptools]
+# Ship only the explicit viewer and template data below.
+include-package-data = false
 packages = ["housekit", "housekit.viewer", "housekit.templates"]
 package-dir = {housekit = "engine/housekit", "housekit.viewer" = "viewer", "housekit.templates" = "projects/templates"}
 

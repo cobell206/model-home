@@ -1,0 +1,43 @@
+name: Demo checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install model, renderer and browser dependencies
+        run: |
+          python -m venv .venv-render
+          .venv-render/bin/python -m pip install -r requirements-render.txt
+          python -m pip install -e .
+          npm install
+      - name: Run Python tests
+        run: python -I -m unittest discover -s tests -v
+      - name: Build and verify the demo
+        run: |
+          for step in build bake pack test; do
+            python -I -m housekit "$step" --project projects/demo
+          done
+      - name: Check the demo in headless Chrome with software WebGL
+        run: |
+          export CHROME="$RUNNER_TEMP/browser"
+          cat > "$CHROME" <<'SCRIPT'
+          #!/bin/bash
+          exec "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --use-angle=swiftshader --enable-unsafe-swiftshader "$@"
+          SCRIPT
+          chmod +x "$CHROME"
+          node tests/browser/interact.mjs projects/demo/build/site projects/demo/build/shots floors options finishes

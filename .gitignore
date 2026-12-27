@@ -1,4 +1,8 @@
 .env
+.env.*
+!.env.example
+.claude/settings.local.json
+venv/
 .venv*/
 node_modules/
 __pycache__/
@@ -11,6 +15,17 @@ projects/*
 **/inputs/*
 !projects/demo/inputs/.gitkeep
 .cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+coverage.json
+coverage/
+htmlcov/
 .DS_Store
 !projects/templates/
 projects/templates/*
