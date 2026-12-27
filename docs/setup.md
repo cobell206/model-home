@@ -30,7 +30,7 @@ Open [the loopback site](http://127.0.0.1:8000/). Stop serving with Ctrl+C. The 
 
 Build checks the models and alternatives. Bake generates surfaces, light, geometry and shade grids in `build/baked/` for all declared states, serially. Pack creates a fresh `build/site/` from selected files and validates round trips. Keep that directory disposable. Test compares the staged files against the project and bake. Serve binds to loopback and exposes only the staged directory. There is no automatic publishing.
 
-Drag or pinch in 3D, pan in Plan and select doors to move them. Walk uses drag to look, WASD or arrows to move and a hold-to-advance button for touch. Switch storeys with the floor selector. Measure accepts two points and Escape clears it. Scale places anonymous references at the walk start when enabled.
+Drag or pinch in 3D, pan in Plan and select doors to move them. In Walk, drag to look, tap the floor to move or use WASD or arrows. Adjust standing height with the slider. Choose a floor or version when available. Open Options or select a marker on the model to change furnishings and finishes. Drag scale figures in 3D when People is enabled. Measure across opposing surfaces or between two points. Select a measurement and press Delete to remove it. See [viewer settings](data-format.md#viewer-settings) and the [full test list](viewer-sync.md).
 
 ## Verify
 

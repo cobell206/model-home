@@ -1,147 +1,62 @@
 import * as T from 'three';
-const unpack = (s, Type) => { if (s instanceof ArrayBuffer) return new Type(s); const a = atob(s), u = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) u[i] = a.charCodeAt(i); return new Type(u.buffer); };
-const ARRAYS = ['p', 'nr', 'uv', 't', 'c', 'l', 'f'];
-async function floorRows(key) {
-  if (typeof DecompressionStream === 'function') try {
-    const [z] = JSON.parse(await (await bytes(key + '.pack.json')).text());
-    const buf = await new Response(new Blob([unpack(z, Uint8Array)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-    if (new TextDecoder().decode(new Uint8Array(buf, 0, 4)) !== 'PKB1') throw new Error(key + '.pack.json: not a pack');
-    const n = new DataView(buf).getUint32(4, true), at = 8 + n, rows = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n)));
-    for (const r of rows.slice(1)) for (const k of ARRAYS) if (Array.isArray(r[k])) r[k] = buf.slice(at + r[k][0], at + r[k][0] + r[k][1]);
-    return rows;
-  } catch (e) { console.info('using ' + key + '.json:', e.message); }
-  return JSON.parse(await (await bytes(key + '.json')).text());
-}
 
-async function bytes(name) {
-  const response = await fetch('data/'+name);
-  if (!response.ok) throw Error(name);
-  return response;
-}
-function geometry(r) {
-    const Normals = Int16Array;
-    const b = new T.BufferGeometry(), at = (n, Type, s, a, norm) => b.setAttribute(n, new T.BufferAttribute(unpack(a, Type), s, norm));
-    at('position', Int16Array, 3, r.p); at('normal', Normals, 3, r.nr, true); at('uv', Float32Array, 2, r.uv); at('luv', Uint16Array, 2, r.t, true); at('tint', Uint8Array, 4, r.c, true); at('vlit', Uint8Array, 4, r.l, true);
-    b.setIndex(new T.BufferAttribute(unpack(r.f, Uint32Array), 1));
-    return b;
-}
-
-const maps = new Map();
-function texture(file) {
-  if (!maps.has(file)) maps.set(file, new T.TextureLoader().loadAsync('data/'+file+'.webp').then(t => {
-    t.flipY = false;
-    if (file.startsWith('tex-')) {
-      t.wrapS = t.wrapT = T.RepeatWrapping;
-      t.anisotropy = 4;
-    } else {
-      t.generateMipmaps = false;
-      t.minFilter = T.LinearFilter;
-    }
-    return t;
-  }));
-  return maps.get(file);
-}
-
-async function surface(r, meta, light, direction, sun) {
-  if (r.layer === 'glass') return new T.MeshBasicMaterial({
-    color: 0x97b9c3, transparent: true, opacity: .15, depthWrite: false
-  });
-  const [albedo, detail] = r.tex ? await Promise.all([texture('tex-'+r.tex), texture('tex-'+r.tex+'-n')]) : [];
-  return new T.ShaderMaterial({
-    uniforms: {
-      light: { value: light }, direction: { value: direction }, scale: { value: meta.scale },
-      albedo: { value: albedo }, detail: { value: detail }, sun: { value: new T.Vector3(...sun) },
-      balance: { value: new T.Vector3(...meta.wb).multiplyScalar(meta.ev) },
-      hover: { value: 0 }
-    },
-    defines: { TEXTURED: r.tex ? 1 : 0, CUT_FACE: r.layer === 'cap' ? 1 : 0 },
-    vertexShader: `
-      attribute vec4 tint, vlit;
-      attribute vec2 luv;
-      varying vec2 vUv, vLight;
-      varying vec4 color, baked;
-      varying vec3 n;
-      void main() {
-        color=tint; vUv=uv; vLight=luv; baked=vlit; n=normal;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      }`,
-    fragmentShader: `
-      uniform sampler2D light, direction, albedo, detail;
-      uniform float scale, hover;
-      uniform vec3 balance, sun;
-      varying vec2 vUv, vLight;
-      varying vec4 color, baked;
-      varying vec3 n;
-      void main() {
-        vec3 base=color.rgb;
-        vec3 irradiance=mix(texture2D(light,vLight).rgb,baked.rgb,baked.a);
-        float grain=1.;
-        #if TEXTURED
-          base *= texture2D(albedo,vUv).rgb;
-          vec3 relief=texture2D(detail,vUv).rgb;
-          vec3 d=mix(texture2D(direction,vLight).rgb*2.-1.,sun,baked.a);
-          vec3 u=abs(n.z)>.9?vec3(1.,0.,0.):normalize(cross(vec3(0.,0.,1.),n));
-          grain+=dot(relief.xy-.5,vec2(dot(u,d),dot(cross(n,u),d)))*.52;
-        #endif
-        vec3 c=pow(base,vec3(2.2))*max(vec3(.068),irradiance*irradiance*scale*balance)*grain;
-        c=pow(c*1.65/(.78+c*1.45),vec3(.4545));
-        #if CUT_FACE
-          c=base;
-        #endif
-        gl_FragColor=vec4(mix(c,vec3(.98,.73,.28),hover),1.);
-      }`
-  });
-}
-
-export async function loadState(key, floor, config) {
-  const [rows, light, direction] = await Promise.all([
-    floorRows(key), texture(key+'-light'), texture(key+'-dir')
-  ]);
-  const [meta, ...recs] = rows, g = new T.Group(), doors = {};
-  meta.floorName = floor.id;
-  g.rotation.x = -Math.PI / 2;
-  g.position.y = floor.elevation;
-  const meshes = await Promise.all(recs.filter(r => r.layer !== 'roof').map(async r => {
-    const m = new T.Mesh(geometry(r), await surface(r,meta,light,direction,config.sun));
-    m.scale.setScalar(meta.q);
-    m.userData = { layer:r.layer, opt:r.opt, door:r.door };
-    if (r.door) (doors[r.door] ??= []).push(m);
-    return m;
-  }));
-  g.add(...meshes);
-  // The plan outline stops at the walls. Include yards and decks in framing,
-  // leaving the distant Walk backdrop on the top layer out of the calculation.
-  const extent = new T.Box3();
-  for (const m of meshes) if (m.userData.layer==='base' && !m.userData.door) {
-    m.geometry.computeBoundingBox();
-    extent.union(m.geometry.boundingBox);
+// Neutral scale mannequins. One mesh each for picking, shadow maps and reflections.
+// All centres and radii are fractions of standing height, in local Z-up space.
+export function mannequin(h, index) {
+  const positions = [], normals = [], colors = [], indices = [];
+  const body = index % 2 ? [204, 143, 86] : [72, 128, 123], joint = body.map(c => Math.round(c * .74));
+  function part(x,y,z,rx,ry,rz,color=body,tilt=0) {
+    const shape = new T.SphereGeometry(1,18,12);
+    shape.scale(rx*h,ry*h,rz*h).rotateY(tilt).translate(x*h,y*h,z*h);
+    const offset = positions.length / 3, {position,normal} = shape.attributes;
+    positions.push(...position.array); normals.push(...normal.array);
+    for (let i = 0; i < position.count; i++) colors.push(...color, Math.round(222+28*normal.getZ(i)));
+    for (const i of shape.index.array) indices.push(offset+i);
+    shape.dispose();
   }
-  const {min,max}=extent;
-  const bounds=extent.isEmpty()?meta.bounds:[min.x,min.y,max.x,max.y].map(v=>v*meta.q);
-  return { key, meta, g, doors, meshes, bounds, elevation:floor.elevation };
+  part(0,0,.934,.049,.056,.066);
+  part(0,0,.863,.029,.03,.045,joint);
+  part(0,0,.741,.112,.071,.135);
+  part(0,0,.622,.084,.058,.094);
+  part(0,0,.542,.096,.067,.067);
+  for (const s of [-1,1]) {
+    part(.055*s,0,.4,.049,.055,.144);
+    part(.058*s,0,.273,.034,.034,.037,joint);
+    part(.06*s,0,.159,.035,.039,.119);
+    part(.06*s,.032,.028,.034,.073,.028);
+    part(.111*s,0,.735,.034,.038,.104,body,-.15*s);
+    part(.126*s,0,.636,.025,.026,.027,joint);
+    part(.131*s,.01,.555,.026,.031,.088,body,-.06*s);
+    part(.137*s,.022,.448,.018,.029,.048);
+  }
+  const b = new T.BufferGeometry();
+  b.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  b.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+  b.setAttribute('tint',new T.Uint8BufferAttribute(colors,4,true));
+  b.setIndex(indices); b.computeBoundingBox();
+  return b;
 }
 
-// Neutral scale references. Each pair uses the selected project's eye levels.
-export function markers(heights) {
-  const group = new T.Group();
-  for (const [i,h] of heights.slice(0,2).entries()) {
-    const figure = new T.Group();
-    const mat = new T.MeshStandardMaterial({color: i ? 0xcfb07e : 0x56756f, roughness: .85});
-    function part(x,y,rx,ry,rz) {
-      const m = new T.Mesh(new T.SphereGeometry(1,16,12),mat);
-      m.scale.set(rx,ry,rz);
-      m.position.set(x,y,0);
-      figure.add(m);
+// Split only the special faces within a batch. Keep vertex buffers shared.
+export function surfaces(b, row, roles) {
+  if (!['base','top'].includes(row.layer) || row.door) return [['', b]];
+  const use = Object.entries(roles).filter(([k,r]) => r.tex === row.tex && (!row.opt || k === 'glow'));
+  if (!use.length) return [['', b]];
+  const tint = b.attributes.tint.array, f = b.index.array, byRole = new Map();
+  for (let i = 0; i < f.length; i += 3) {
+    const k = 4*f[i];
+    let role = '';
+    for (const [key,{tint:c}] of use) if (c[0]===tint[k] && c[1]===tint[k+1] && c[2]===tint[k+2] && c[3]===tint[k+3]) {
+      role = key; break;
     }
-    part(0,1,.061,.073,.066);
-    part(0,.729,.122,.218,.077);
-    for (const s of [-1,1]) {
-      part(s*.057,.285,.048,.285,.055);
-      part(s*.132,.717,.032,.199,.039);
-    }
-    figure.scale.setScalar(h);
-    figure.position.x = i*.58;
-    group.add(figure);
+    if (!byRole.has(role)) byRole.set(role, []);
+    byRole.get(role).push(f[i], f[i+1], f[i+2]);
   }
-  return group;
+  return [...byRole].map(([role, indices]) => {
+    if (indices.length === f.length) return [role,b];
+    const part = new T.BufferGeometry();
+    for (const [name,attr] of Object.entries(b.attributes)) part.setAttribute(name,attr);
+    part.setIndex(indices); part.boundingSphere = b.boundingSphere;
+    return [role,part];
+  });
 }

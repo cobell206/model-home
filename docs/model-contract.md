@@ -29,7 +29,7 @@ For an open porch or balcony, append a plan polygon to `F.exterior_walk`. Model 
 
 `F.m.box(x0,y0,z0,x1,y1,z1,mat,skip="")` accepts omitted faces f, b, l, r, t, d (−Y, +Y, −X, +X, top, bottom). `quad(O,U,V,w,h,mat)` and `face(poly,O,U,V,mat)` use perpendicular unit vectors with outward normal U × V. Texture UVs are metres. Align tile origins with `uv0`. Use `prism`, `lathe`, `tube`, `cyl`, `loft`, `sdf` or `mesh` for shaped objects. Use `with m.at(x,y,z,rot)` to compose placements. Separate overlapping faces by at least a millimetre. Large planar charts receive baked lightmaps. Subdivide long thin parts for vertex lighting.
 
-Default wall cut is 1.9 m. Use the top layer for parts that go away in cut views. Use one inward-facing quad for mirror metadata and thin boxes on layer `glass` for glazing. Live mirror reflections are deferred.
+Default wall cut is 1.9 m. Use the top layer for parts that go away in cut views. Use one inward-facing quad for mirror metadata and thin boxes on layer `glass` for glazing. Walk renders live planar reflections. Other reflective surfaces use room probes.
 
 The built-in palette uses reserved keys in `materials.BASE` and replaceable [catalogue finishes](catalog.md) in `materials.FINISHES`. Add unique rows in `mats/*.json` as `[texture, "#rrggbb", gloss, metal]`. Use gloss from 0 through 1 and metal 0 or 1. For the texture, supply an empty string or a key from `textures.PERIOD`. The [provenance table](asset-provenance.md) describes each generator. The repeat lengths in metres apply along the U and V directions.
 

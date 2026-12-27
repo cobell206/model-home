@@ -101,9 +101,11 @@ def runtime(dest, scans):
     modules = Path(os.getenv("HOUSEKIT_MODULES", "node_modules"))/"three"
     if json.loads((modules/"package.json").read_text())["version"] != "0.188.0":
         raise ValueError("Use the pinned runtime dependency")
-    files = ["LICENSE", "build/three.core.js", "build/three.module.js", "examples/jsm/controls/OrbitControls.js"]
+    files = ["LICENSE", "build/three.core.js", "build/three.module.js"]
+    files += [f"examples/jsm/lines/{name}.js" for name in
+              ("Line2", "LineGeometry", "LineMaterial", "LineSegments2", "LineSegmentsGeometry")]
     if scans:
-        files += ["examples/jsm/"+f for f in ["loaders/GLTFLoader.js", "utils/BufferGeometryUtils.js", "utils/SkeletonUtils.js"]]
+        files += ["examples/jsm/"+f for f in ["libs/meshopt_decoder.module.js", "loaders/GLTFLoader.js", "utils/BufferGeometryUtils.js", "utils/SkeletonUtils.js"]]
     for name in files:
         target = dest/"lib"/name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -120,7 +122,10 @@ def stage(p):
         data.mkdir(parents=True)
         runtime(root, p.scans)
         assets = ["textures.json", "daylight.webp"]
-        for tex in sorted({m[0] for m in p.materials.M.values()}-{""}):
+        # Stage the textures that were actually generated for this bake.
+        for tex in sorted(json.loads((baked/"textures.json").read_text())):
+            if tex not in p.materials.PERIOD:
+                raise ValueError(f"Unknown texture {tex}")
             assets.extend([f"tex-{tex}.webp", f"tex-{tex}-n.webp"])
         for key, path in p.scans.items():
             shutil.copyfile(path, data/(key+".glb"))

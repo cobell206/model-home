@@ -51,4 +51,4 @@ node tests/browser/interact.mjs projects/templates/condo/build/site projects/tem
 node tests/browser/interact.mjs projects/templates/house-2storey/build/site projects/templates/house-2storey/build/shots
 ```
 
-The staged project ID selects the fixture. Append group names to limit checks to `floors`, `doors`, `walk`, `options`, `phone` or the house's `finishes`. For a private copy, adapt the coordinates and assertions from `tests/browser/templates.mjs` in private storage.
+The staged project ID selects the fixture. Append [group names](viewer-sync.md#regression-checks) to target specific checks such as `floors`, `doors`, `walk`, `pick` and `phone`. For a private copy, adapt the coordinates and assertions from `tests/browser/templates.mjs` in private storage.
