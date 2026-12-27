@@ -9,9 +9,9 @@
                 {"id":"earth","label":"Terracotta","mats":{"blue":"clay"}}]}
   ],
   "lower": [
-    {"id":"counter", "draw":"island", "x":6.24, "y":3.42, "rot":0,
+    {"id":"counter", "draw":"island", "x":6.34, "y":3.34, "rot":0,
      "option":{"group":"layout","choice":"island"}},
-    {"id":"return_run", "draw":"run", "x":8.58, "y":4.16, "rot":90,
+    {"id":"return_run", "draw":"run", "x":4.01, "y":4.16, "rot":-90,
      "option":{"group":"layout","choice":"galley"}}
   ]
 }

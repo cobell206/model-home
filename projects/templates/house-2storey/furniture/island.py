@@ -3,9 +3,7 @@ from housekit import catalog_kitchen as k, catalog_furniture as c
 
 
 def island(m):
-    k.island(m,1.704,.866,"ink","brass","stone")
-    with m.at(-.433,.334,.923,8):
-        c.slab(m,.385,.257,.023,"smoked",.041)
+    k.waterfall_island(m,stone="stone",wood="ink",metal="brass")
 
 
 def run(m):
@@ -23,4 +21,4 @@ def run(m):
 
 
 ITEMS = {"island": ("island", {}), "run": ("run", {})}
-FOOT = {"island": (-.852,0,.852,.866), "run": (-1.052,0,1.052,.648)}
+FOOT = {"island": (-1.285,-.19,1.285,1.04), "run": (-1.052,0,1.052,.648)}

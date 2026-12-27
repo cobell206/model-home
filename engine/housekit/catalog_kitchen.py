@@ -175,6 +175,11 @@ def counter(m,w,d=.65,h=.036,mat="marble",cutout=None):
     rings = [rrect(i-a,i,a-i,d-i,.009-i,z,4)
              for i,z in ((.003,0),(0,.003),(0,h-.004),(.001,h-.001),(.004,h))]
     m.loft(rings,mat,cap0=False,cap1=False)
+    if cutout is not None:
+        # Close the stone reveal all the way down to the undermount flange.
+        from shapely.geometry.polygon import orient
+        lip = np.asarray(orient(cutout,sign=-1).exterior.coords)[:-1]
+        m.loft([np.c_[lip,np.full(len(lip),z)] for z in (0,h)],mat,cap0=False,cap1=False)
     for ring,z,sign in [(rings[0],0,-1),(rings[-1],h,1)]:
         p = Polygon(ring[:,:2])
         if cutout is not None:
