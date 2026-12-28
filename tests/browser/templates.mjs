@@ -17,9 +17,17 @@ const at = (p,x,y,z=0)=>p.evaluate((x,y,z)=>{
   return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];
 },x,y,z);
 const settle = async p=>{
-  await p.waitForFunction(()=>window.READY && !TEST.sweep && !TEST.PR.queue.length &&
-    (TEST.S.mode==='walk' || Object.keys(TEST.view).every(k=>TEST.view[k]===TEST.goal[k])) &&
-    (!TEST.post.on || TEST.post.n>=2) && !TEST.PR.errors);
+  try {
+    await p.waitForFunction(()=>window.READY && !TEST.sweep && !TEST.PR.queue.length &&
+      (TEST.S.mode==='walk' || Object.keys(TEST.view).every(k=>TEST.view[k]===TEST.goal[k])) &&
+      (!TEST.post.on || TEST.post.n>=2) && !TEST.PR.errors);
+  } catch (e) {
+    // Say which condition was still pending, so a slow machine and a real fault look different.
+    console.error('settle timed out:', await p.evaluate(()=>JSON.stringify({ready:!!window.READY, sweep:!!TEST.sweep,
+      queue:TEST.PR.queue.length, errors:TEST.PR.errors, mode:TEST.S.mode,
+      moving:Object.keys(TEST.view).filter(k=>TEST.view[k]!==TEST.goal[k]), post:TEST.post.on?TEST.post.n:'off'})));
+    throw e;
+  }
   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 };
 async function mode(p,m) {

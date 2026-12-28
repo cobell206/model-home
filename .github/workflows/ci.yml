@@ -43,4 +43,4 @@ jobs:
           exec "$BROWSER_BIN" --use-angle=swiftshader --enable-unsafe-swiftshader "$@"
           SCRIPT
           chmod +x "$CHROME"
-          node tests/browser/interact.mjs projects/demo/build/site projects/demo/build/shots floors options finishes
+          TEST_TIMEOUT=180000 node tests/browser/interact.mjs projects/demo/build/site projects/demo/build/shots floors options finishes

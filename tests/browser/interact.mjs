@@ -50,7 +50,7 @@ try {
   p.on('response',r=>{if(r.status()>=400) errors.push(r.status()+' '+r.url());});
   p.on('requestfailed',r=>errors.push('Failed '+r.url()));
   const start = manifest.floors[0].states[0].key;
-  p.setDefaultTimeout(15000);
+  p.setDefaultTimeout(Number(process.env.TEST_TIMEOUT)||15000);   // CI's software WebGL is much slower
   for (const name of selected) {
     console.log('checking',name); asked.length=0;
     const phone = name === 'phone';
