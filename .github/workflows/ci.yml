@@ -19,6 +19,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install system graphics libraries
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libegl1 libgl1 libgomp1 libsm6 libxi6 libxrender1 libxfixes3 libxxf86vm1 libxkbcommon0
       - name: Install model, renderer and browser dependencies
         run: |
           python -m venv .venv-render
