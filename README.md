@@ -1,6 +1,6 @@
 # Model Home
 
-Try it live: (link coming)
+**[Try it live](https://cobell206.github.io/model-home/)**: walk through two example homes in your browser, no install needed.
 
 **Turn a floor plan into a furnished 3D home that anyone can walk through in a web browser.**
 
@@ -91,7 +91,7 @@ Open [the local tour](http://127.0.0.1:8000/) and try Plan and Walk. Stop the se
 
 ### Working on a home
 
-- [Capture and calibration](docs/capture.md) · [Sharing](docs/sharing.md) · [Model contract](docs/model-contract.md) · [Furniture catalogue](docs/catalog.md)
+- [Capture and calibration](docs/capture.md) · [Sharing](docs/sharing.md) · [Model contract](docs/model-contract.md) · [Furniture catalogue](docs/catalog.md) · [Walkthrough videos](docs/tour-video.md)
 - [File formats](docs/data-format.md) · [Change checklist](docs/change-checklist.md) · [Viewer synchronization](docs/viewer-sync.md)
 - [Privacy](docs/privacy.md) · [Asset provenance](docs/asset-provenance.md) · [License](LICENSE)
 
