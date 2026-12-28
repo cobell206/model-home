@@ -4,6 +4,8 @@ Use a shell in the repository root. The reference setup uses Python 3.11, Blende
 
 ## Install once
 
+The render environment needs exactly Python 3.11 (the `bpy` wheel is built for it). If `python3.11` is not on your PATH, install it first, for example with `uv python install 3.11` (then use the path `uv python find 3.11` prints) or `brew install python@3.11`.
+
 ```sh
 python3.11 -m venv .venv
 python3.11 -m venv .venv-render
