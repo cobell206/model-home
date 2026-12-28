@@ -12,7 +12,7 @@ from housekit.__main__ import env, test
 from housekit.project import Project
 
 
-IMAGES = ("house-2storey-kitchen.webp", "house-2storey-front.webp", "condo-living.webp")
+IMAGES = ("house-2storey-kitchen.webp", "house-2storey-front.webp")
 TOURS = {"garden": "house-2storey", "condo": "condo"}
 
 
@@ -57,6 +57,11 @@ def assemble(output):
             shutil.copyfile(local(ROOT / "pages" / name), stage / name)
         for name in IMAGES:
             shutil.copyfile(local(ROOT / "docs" / "images" / name), stage / "images" / name)
+        (stage / "media").mkdir()
+        for slug in TOURS:
+            for suffix in (".mp4", ".webm", "-poster.webp"):
+                name = f"{slug}-tour{suffix}"
+                shutil.copyfile(local(ROOT / "pages" / "media" / name), stage / "media" / name)
         print(f"Landing page: {size(stage):,} bytes")
         for slug, site in sites.items():
             target = stage / "houses" / slug

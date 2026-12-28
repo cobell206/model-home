@@ -37,19 +37,41 @@
 
   <main class="wrap">
     <section>
-      <h2>Try it</h2>
-      <p>Choose <strong>Walk</strong> and tap the floor to move. Tap the <span class="marker">blue markers</span> to change finishes. No installation needed.</p>
+      <figure>
+        <figcaption>
+          <h2>Try it</h2>
+          <p>Watch the garden house kitchen turn sage green and open up to the dining room.</p>
+          <p>Then step inside either home. Choose <strong>Walk</strong> and tap the floor to move. Tap the <span class="marker">blue markers</span> to change finishes.</p>
+        </figcaption>
+        <div class="clip">
+          <video autoplay muted loop playsinline preload="metadata" poster="media/garden-tour-poster.webp"
+                 width="1600" height="1000" aria-label="Garden house kitchen before and after the remodel">
+            <source src="media/garden-tour.mp4" type="video/mp4">
+            <source src="media/garden-tour.webm" type="video/webm">
+          </video>
+          <button type="button" aria-label="Play garden house tour" data-tour="garden house"></button>
+        </div>
+      </figure>
       <div class="homes">
         <a href="houses/garden/">
           <img src="images/house-2storey-front.webp" width="1600" height="1000" alt="Two-story house with a garden path and carport">
           <h3>Garden house</h3>
           <p>Switch between <strong>Today</strong> and <strong>Proposed</strong> to see the kitchen open up.</p>
         </a>
-        <a href="houses/condo/">
-          <img src="images/condo-living.webp" width="1600" height="1000" alt="Open living and dining area in the condo">
-          <h3>City condo</h3>
-          <p>Try new curtains or swap the sofa for two armchairs.</p>
-        </a>
+        <div class="condo">
+          <div class="clip">
+            <video muted loop playsinline preload="metadata" poster="media/condo-tour-poster.webp"
+                   width="1600" height="1000" aria-label="Living room with a change of curtains and a view of the city">
+              <source src="media/condo-tour.mp4" type="video/mp4">
+              <source src="media/condo-tour.webm" type="video/webm">
+            </video>
+            <button type="button" aria-label="Play condo tour" data-tour="condo"></button>
+          </div>
+          <a href="houses/condo/">
+            <h3>City condo</h3>
+            <p>Try new curtains or swap the sofa for two armchairs.</p>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -94,5 +116,43 @@
     <span>Model Home · <a href="https://github.com/cobell206/model-home/blob/main/LICENSE">MIT license</a></span>
     <a href="https://github.com/cobell206/model-home">View on GitHub ↗</a>
   </footer>
+  <script>
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    for (const clip of document.querySelectorAll('.clip')) {
+      const video = clip.querySelector('video');
+      const button = clip.querySelector('button');
+      const card = clip.closest('.condo');
+      function update() {
+        button.classList.toggle('playing', !video.paused);
+        button.ariaLabel = (video.paused ? 'Play ' : 'Pause ') + button.dataset.tour + ' tour';
+      }
+      function play() {
+        video.play().catch(update);
+      }
+      function poster() {
+        video.pause();
+        video.load();
+        update();
+      }
+      video.addEventListener('play', update);
+      video.addEventListener('pause', update);
+      button.addEventListener('click', () => video.paused ? play() : video.pause());
+      if (card) {
+        card.addEventListener('pointerenter', event => {
+          if (event.pointerType === 'mouse' && !reduced.matches) play();
+        });
+        card.addEventListener('pointerleave', event => {
+          if (event.pointerType === 'mouse' && !reduced.matches) poster();
+        });
+      }
+      function motion() {
+        video.autoplay = !card && !reduced.matches;
+        if (reduced.matches) poster();
+        else if (!card) play();
+      }
+      reduced.addEventListener('change', motion);
+      motion();
+    }
+  </script>
 </body>
 </html>
