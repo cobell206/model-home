@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model Home · Walk through a house or condo in 3D</title>
+  <meta name="description" content="Turn a floor plan into a furnished 3D home anyone can walk through in a browser. Explore two example homes and try different finishes.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <img src="images/house-2storey-kitchen.webp" width="1600" height="1000" fetchpriority="high"
+         alt="A kitchen with green cabinets, brass pendant lights and four stools at a stone island">
+    <div class="wrap">
+      <a class="glass jump" href="#make">Make your own <span aria-hidden="true">↓</span></a>
+      <div class="glass intro">
+        <h1>Model Home</h1>
+        <p>Turn a floor plan into a furnished 3D home anyone can walk through in a browser.</p>
+        <div class="actions">
+          <a href="houses/garden/">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9"/>
+            </svg>
+            Walk through a house
+          </a>
+          <a href="houses/condo/">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 21h18M5 21V3h11v18m0-12h4v12M9 7h3M9 11h3m-3 4h3v6"/>
+            </svg>
+            Walk through a condo
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section>
+      <figure>
+        <figcaption>
+          <h2>Try it</h2>
+          <p>Watch the garden house kitchen turn sage green and open up to the dining room.</p>
+          <p>Then step inside either home. Choose <strong>Walk</strong> and tap the floor to move. Tap the <span class="marker">blue markers</span> to change finishes.</p>
+        </figcaption>
+        <div class="clip">
+          <video autoplay muted loop playsinline preload="metadata" poster="media/garden-tour-poster.webp"
+                 width="1600" height="1000" aria-label="Garden house kitchen before and after the remodel">
+            <source src="media/garden-tour.mp4" type="video/mp4">
+            <source src="media/garden-tour.webm" type="video/webm">
+          </video>
+          <button type="button" aria-label="Play garden house tour" data-tour="garden house"></button>
+        </div>
+      </figure>
+      <div class="homes">
+        <a href="houses/garden/">
+          <img src="images/house-2storey-front.webp" width="1600" height="1000" alt="Two-story house with a garden path and carport">
+          <h3>Garden house</h3>
+          <p>Switch between <strong>Today</strong> and <strong>Proposed</strong> to see the kitchen open up.</p>
+        </a>
+        <div class="condo">
+          <div class="clip">
+            <video muted loop playsinline preload="metadata" poster="media/condo-tour-poster.webp"
+                   width="1600" height="1000" aria-label="Living room with a change of curtains and a view of the city">
+              <source src="media/condo-tour.mp4" type="video/mp4">
+              <source src="media/condo-tour.webm" type="video/webm">
+            </video>
+            <button type="button" aria-label="Play condo tour" data-tour="condo"></button>
+          </div>
+          <a href="houses/condo/">
+            <h3>City condo</h3>
+            <p>Try new curtains or swap the sofa for two armchairs.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Who it’s for</h2>
+      <div class="uses">
+        <div>
+          <h3>Agents and sellers</h3>
+          <p>Send buyers a link so they can walk from room to room before a showing.</p>
+        </div>
+        <div>
+          <h3>Planning a remodel</h3>
+          <p>Compare layouts with your contractor and see how a new finish looks in the room.</p>
+        </div>
+        <div>
+          <h3>Documenting a home</h3>
+          <p>Keep a record of each room and measure a wall to see if a bookcase will fit.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="make">
+      <h2>Make one of your own</h2>
+      <ol>
+        <li>
+          <h3>Gather a floor plan and photos</h3>
+          <p>Room measurements work too. If your phone or tablet has LiDAR, you can scan each room with the free <a href="https://apps.apple.com/us/app/stray-scanner/id1557051662">Stray Scanner</a> app.</p>
+        </li>
+        <li>
+          <h3>Start a conversation</h3>
+          <p>Install <a href="https://claude.com/claude-code">Claude Code</a> on your computer, open it and paste this prompt.</p>
+          <code>Clone https://github.com/cobell206/model-home and help me model my home. Start by reading CLAUDE.md.</code>
+        </li>
+        <li>
+          <h3>Build and share your tour</h3>
+          <p>Claude Code builds the rooms with you and helps you share a link when you’re ready. See the <a href="https://github.com/cobell206/model-home">guide on GitHub</a> for details.</p>
+        </li>
+      </ol>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>Model Home · <a href="https://github.com/cobell206/model-home/blob/main/LICENSE">MIT license</a></span>
+    <a href="https://github.com/cobell206/model-home">View on GitHub ↗</a>
+  </footer>
+  <script>
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    for (const clip of document.querySelectorAll('.clip')) {
+      const video = clip.querySelector('video');
+      const button = clip.querySelector('button');
+      const card = clip.closest('.condo');
+      function update() {
+        button.classList.toggle('playing', !video.paused);
+        button.ariaLabel = (video.paused ? 'Play ' : 'Pause ') + button.dataset.tour + ' tour';
+      }
+      function play() {
+        video.play().catch(update);
+      }
+      function poster() {
+        video.pause();
+        video.load();
+        update();
+      }
+      video.addEventListener('play', update);
+      video.addEventListener('pause', update);
+      button.addEventListener('click', () => video.paused ? play() : video.pause());
+      if (card) {
+        card.addEventListener('pointerenter', event => {
+          if (event.pointerType === 'mouse' && !reduced.matches) play();
+        });
+        card.addEventListener('pointerleave', event => {
+          if (event.pointerType === 'mouse' && !reduced.matches) poster();
+        });
+      }
+      function motion() {
+        video.autoplay = !card && !reduced.matches;
+        if (reduced.matches) poster();
+        else if (!card) play();
+      }
+      reduced.addEventListener('change', motion);
+      motion();
+    }
+  </script>
+</body>
+</html>
