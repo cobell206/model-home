@@ -7,7 +7,7 @@ permissions:
 
 jobs:
   demo:
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +40,7 @@ jobs:
           export CHROME="$RUNNER_TEMP/browser"
           cat > "$CHROME" <<'SCRIPT'
           #!/bin/bash
-          exec "$BROWSER_BIN" --use-angle=swiftshader --enable-unsafe-swiftshader "$@"
+          exec "$BROWSER_BIN" --no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader "$@"
           SCRIPT
           chmod +x "$CHROME"
           TEST_TIMEOUT=180000 node tests/browser/interact.mjs projects/demo/build/site projects/demo/build/shots floors options finishes
