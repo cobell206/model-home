@@ -1,6 +1,6 @@
 # Third-party notices
 
-These terms cover dependencies. [Housekit's licensing decision](LICENSE-TODO.md) is pending.
+These terms cover dependencies. Housekit itself is [MIT](LICENSE).
 
 ## Files distributed with a tour
 

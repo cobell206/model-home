@@ -58,6 +58,10 @@ The images above the template descriptions are live viewer captures. The kitchen
 
 - [Capture and calibration](docs/capture.md) · [Model contract](docs/model-contract.md) · [Furniture catalogue](docs/catalog.md)
 - [File formats](docs/data-format.md) · [Change checklist](docs/change-checklist.md) · [Viewer synchronization](docs/viewer-sync.md)
-- [Privacy](docs/privacy.md) · [Asset provenance](docs/asset-provenance.md) · [License status](LICENSE-TODO.md)
+- [Privacy](docs/privacy.md) · [Asset provenance](docs/asset-provenance.md) · [License](LICENSE)
 
 Keep private projects separate, run only trusted project code and review the entire staged site before distributing it.
+
+## License
+
+MIT, see [LICENSE](LICENSE): use, change and share it freely, including commercially. This covers the code, documentation, templates and gallery images. Bundled third-party code keeps its own permissive license; see [third-party notices](THIRD_PARTY_NOTICES.md). The lighting and still-render scripts run inside Blender, which is GPL; Blender itself is not included, and MIT is compatible with the GPL.

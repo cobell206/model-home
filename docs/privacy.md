@@ -9,4 +9,4 @@ Treat every byte served as public. A plan can identify a home even without a str
 - Run a case-insensitive search for a private denylist and review matches without pasting personal details into public reports. Search Git history separately before distribution. Inspect numeric and encoded data in decoded form. Check for unexpected files, external requests, unapproved libraries and missing license notices.
 - Public output must have no scan entries or capture files. Serve locally, verify with browser tools and check the rollback copy. Use an access-controlled destination for any sensitive layout. A local selection is stored in the visitor's browser. The viewer has no remote storage or identity service.
 
-The kit has no publishing credentials and performs no uploads. Choose a license and confirm redistribution rights first.
+The kit has no publishing credentials and performs no uploads. Before publishing your own tour, confirm you have the right to share everything in it.

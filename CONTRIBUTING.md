@@ -1,6 +1,6 @@
 # Contributing
 
-Read the [code of conduct](CODE_OF_CONDUCT.md) and [license status](LICENSE-TODO.md) first. Confirm rights to any material you propose to contribute. Use the [private reporting route](SECURITY.md) for security issues.
+Read the [code of conduct](CODE_OF_CONDUCT.md) first. Contributions are accepted under the [MIT license](LICENSE); only contribute material you have the right to share that way. Use the [private reporting route](SECURITY.md) for security issues.
 
 ## Make a focused change
 
