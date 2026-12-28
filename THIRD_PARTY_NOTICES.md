@@ -1,6 +1,6 @@
 # Third-party notices
 
-These terms cover dependencies. Housekit itself is [MIT](LICENSE).
+These terms cover dependencies. Model Home itself is [MIT](LICENSE).
 
 ## Files distributed with a tour
 
