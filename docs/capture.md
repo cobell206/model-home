@@ -48,8 +48,9 @@ The free tool [tools/fuse_scan.py](../tools/fuse_scan.py) reads captures from th
 **Getting it onto the computer**
 
 1. In the Files app on the phone, open On My iPhone (or On My iPad), then the Stray Scanner folder. Each capture is its own folder.
-2. Send the whole folder to your Mac with AirDrop, or copy it over a cable. It is large, so give it time.
-3. Put it in your project's `inputs/` folder and name it after the floor, such as `inputs/ground`. It should contain `rgb.mp4`, `depth`, `confidence`, `odometry.csv` and `camera_matrix.csv`.
+2. Press and hold the capture's folder and choose Compress. A .zip file appears next to it.
+3. Press and hold the .zip, choose Share, then AirDrop, and pick your Mac. Keep both devices close and awake; it is large, so give it a few minutes. It arrives in the Mac's Downloads folder. Without AirDrop, connect the phone with a cable and drag the folder across in Finder.
+4. Unzip it and put it in your project's `inputs/` folder and name it after the floor, such as `inputs/ground`. It should contain `rgb.mp4`, `depth`, `confidence`, `odometry.csv` and `camera_matrix.csv`.
 
 Claude can find the folder and move it for you.
 

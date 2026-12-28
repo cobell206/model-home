@@ -166,6 +166,17 @@ code {
   -webkit-user-select: all;
   user-select: all;
 }
+.qr { display: flex; align-items: center; gap: 1rem; margin-top: .9rem; padding: .75rem 1rem .75rem .75rem; width: fit-content;
+  background: #fff; border: 1px solid var(--line); border-radius: 1rem; box-shadow: var(--small) }
+.qr img { display: block; width: 6rem; height: 6rem }
+.qr p { margin: 0; max-width: 17ch; font-size: .9375rem; line-height: 1.35 }
+.airdrop { margin-top: .9rem; background: #fafbfc; border: 1px solid var(--line); border-radius: 1rem; padding: .7rem 1rem }
+.airdrop summary { cursor: pointer; font-weight: 600 }
+.airdrop ol { list-style: decimal; padding-left: 1.3rem; margin-top: .6rem }
+.airdrop li { padding-left: .2rem; counter-increment: none }
+.airdrop li + li { margin-top: .45rem }
+.airdrop li::before { content: none }
+.airdrop p { margin: .7rem 0 .1rem; font-size: .9375rem }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: 2rem; font-size: .9375rem }
 
 @media (max-width: 52rem) {
@@ -190,6 +201,10 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1r
   .homes { grid-template-columns: 1fr; margin-top: 1.5rem }
   li { padding-left: 2.875rem }
   li::before { width: 2rem; height: 2rem }
+  .airdrop li { padding-left: .2rem }
+}
+@media (hover: none) and (max-width: 42rem) {
+  .qr { display: none }   /* on the phone itself, the app link above is the way in */
 }
 @media (prefers-reduced-transparency: reduce) {
   .glass { background: #f4f6fa }

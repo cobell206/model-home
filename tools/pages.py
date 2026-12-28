@@ -53,7 +53,7 @@ def assemble(output):
         stage = Path(tmp) / "site"
         (stage / "images").mkdir(parents=True)
         (stage / ".nojekyll").touch()
-        for name in ("index.html", "style.css"):
+        for name in ("index.html", "style.css", "scanner-app-qr.svg"):
             shutil.copyfile(local(ROOT / "pages" / name), stage / name)
         for name in IMAGES:
             shutil.copyfile(local(ROOT / "docs" / "images" / name), stage / "images" / name)
