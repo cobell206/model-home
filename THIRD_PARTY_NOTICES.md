@@ -49,6 +49,7 @@ The model and renderer use separate Python environments. The versions below are 
 | Model | [scikit-image](https://pypi.org/project/scikit-image/) | 0.26.0 | BSD-3-Clause |
 | Model | [Pillow](https://pypi.org/project/pillow/) | 13.0.0 | MIT-CMU |
 | Model | [Open3D](https://pypi.org/project/open3d/) | 0.20.0 | MIT |
+| Scan fusion | [imageio-ffmpeg](https://pypi.org/project/imageio-ffmpeg/) | 0.6.0 | BSD-2-Clause for the wrapper. Its wheel carries an FFmpeg program under its own GPL terms, used only to read capture video. |
 | Renderer | [NumPy](https://pypi.org/project/numpy/1.26.4/) | 1.26.4 | BSD-3-Clause |
 | Renderer | [Blender bpy](https://pypi.org/project/bpy/) | 5.0.1 | GPL-3.0 |
 
