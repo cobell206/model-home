@@ -1,0 +1,12 @@
+[
+  {"overview": 46, "to": 20, "seconds": 4.6},
+  {"walk": [8.02, 4.02, -47, -14], "to": [6.14, 3.91, -14, -19], "seconds": 4.5},
+  {"pause": 0.5},
+  {"option": "bases", "choice": "sage"},
+  {"pause": 1.1},
+  {"walk": [6.14, 3.91, -14, -19], "to": [4.62, 3.42, 54, -10], "seconds": 4.5},
+  {"state": "remodel"},
+  {"pause": 0.8},
+  {"walk": [4.62, 3.42, 54, -10], "to": [4.5, 1.39, 32, -7], "seconds": 4.5, "poster": true},
+  {"pause": 1.6}
+]
