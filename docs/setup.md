@@ -1,6 +1,6 @@
 # Local setup
 
-Use a shell in the repository root. The reference setup uses Python 3.11, Blender 5.0.1 through its separate `bpy` wheel, Node 22.12 or newer with npm, and an installed Chrome executable for tests. Use a browser with WebGL 2. The CPU worker uses two render threads. Set aside space for two Python environments and the bake scratch arrays. No capture software is needed for the demo.
+Use a shell in the repository root. The reference setup uses Python 3.11, Blender 5.0.1 through its separate `bpy` wheel, Node 22.12 or newer with npm, and an installed Chrome executable for tests. Use a browser with WebGL 2. The CPU worker uses two render threads. Set aside space for two Python environments and the bake scratch arrays. No capture software is needed for the demo. The [scan fusion tool](capture.md#phone-scan-optional) decodes video with the FFmpeg on your PATH, or else the one installed with the Python packages.
 
 ## Install once
 

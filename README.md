@@ -1,10 +1,22 @@
 # Model Home
 
+Try it live: (link coming)
+
 **Turn a floor plan into a furnished 3D home that anyone can walk through in a web browser.**
 
 Share a link and people can tour the rooms at eye level, see the layout from above, open doors, measure a wall, and try different furniture, finishes and remodel ideas, all without installing anything.
 
 [![Garden house kitchen with a stone island, four stools and brass pendants](docs/images/house-2storey-kitchen.webp)](docs/images/house-2storey-kitchen.webp)
+
+> ### Start with Claude
+>
+> Install [Claude Code](https://claude.com/claude-code), then paste this in:
+>
+> ```text
+> Clone https://github.com/cobell206/model-home and help me model my home. Start by reading CLAUDE.md.
+> ```
+>
+> Claude sets up your computer, asks about your home, coaches you through photos and measurements, builds the tour and helps you share it. For a scan, it uses the free [Stray Scanner](https://apps.apple.com/us/app/stray-scanner/id1557051662) app on an iPhone Pro or iPad Pro with LiDAR (optional).
 
 [See a room change](docs/images/condo-tour.mp4) · [Browse the example homes](#example-homes) · [Get started](#get-started)
 
@@ -26,12 +38,12 @@ See [project setups](docs/use-cases.md) for how each of these is set up.
 
 ## Get started
 
-**The easiest way: build it with Claude.** Open this folder in [Claude Code](https://claude.com/claude-code) and say something like *"help me model my house from these floor plans and photos."* The included [modeling guide](.claude/skills/model-house/SKILL.md) walks Claude through measuring, building each room, furnishing it, lighting it and checking the result with you.
+**The easiest way: build it with Claude**, using the prompt [above](#start-with-claude). Already have the folder? Open it in Claude Code and say *"help me model my home."* Claude follows [CLAUDE.md](CLAUDE.md) and the [modeling guide](.claude/skills/model-house/SKILL.md).
 
 **What you need:**
 - A Mac (that's what it's tested on) and about 30 minutes for a one-time setup. Someone comfortable with the Terminal can follow [the setup guide](docs/setup.md), or Claude can do it with you.
-- Room measurements or a floor plan. Photos of each room help with furniture and finishes, and a phone depth scan helps with accuracy (see [capturing a home](docs/capture.md)).
-- Somewhere to host the finished tour if you want to share it: it's a plain folder of web files that any static web host can serve.
+- Room measurements or a floor plan. Photos of each room help with furniture and finishes, and an optional phone depth scan helps with accuracy (see [capturing a home](docs/capture.md)).
+- Somewhere to host the finished tour if you want to share it: it's a plain folder of web files (see [sharing](docs/sharing.md)).
 
 **Start from an example.** Copy one of the [example homes](docs/templates.md) below and change it to match your place: the condo suits a single-level listing, the two-storey house suits a before-and-after remodel.
 
@@ -72,14 +84,14 @@ Open [the local tour](http://127.0.0.1:8000/) and try Plan and Walk. Stop the se
 ### Limitations
 
 - Tested locally on macOS with Python 3.11. The viewer requires WebGL 2.
-- Measure rooms and calibrate plans or scans manually. Scan fusion requires separate tools.
+- Measure rooms and calibrate plans by hand. The included scan tool reads Stray Scanner captures and levels them; matching the result to your plan is still manual.
 - Project files run Python code. Only open trusted projects.
 - CPU lighting runs one state at a time. Allow seconds for a small demo state and several minutes for a complete house, depending on hardware. Editing any part of `project.toml` invalidates the bake.
 - Serve the packed directory over HTTP. Static hosting exposes every included file to its visitors. [Review the site](docs/privacy.md) before sharing.
 
 ### Working on a home
 
-- [Capture and calibration](docs/capture.md) · [Model contract](docs/model-contract.md) · [Furniture catalogue](docs/catalog.md)
+- [Capture and calibration](docs/capture.md) · [Sharing](docs/sharing.md) · [Model contract](docs/model-contract.md) · [Furniture catalogue](docs/catalog.md)
 - [File formats](docs/data-format.md) · [Change checklist](docs/change-checklist.md) · [Viewer synchronization](docs/viewer-sync.md)
 - [Privacy](docs/privacy.md) · [Asset provenance](docs/asset-provenance.md) · [License](LICENSE)
 
